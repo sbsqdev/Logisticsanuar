@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контроль поставок</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: спокойный диспетчерский пульт; коротко, по делу, без обвинений
+   IDEA: доска диспетчера поставок: две машины, у каждой свой сигнал
+   PICTURE: две крупные «полосы» партий с шагами-лампочками и обратным отсчётом
+   COLOUR and TYPE: стальная панель, чёрный, белый, красный тревоги; Inter Tight + Inter
+   LAYOUT: сигнал по двум машинам сверху, затем реестр, правила раннего предупреждения, черновик ответа */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#111416,#eef1f3);--mute:light-dark(#56606a,#9aa4ad);--line:light-dark(#c3cad1,#2e343a);--red:#e8251a;--amb:light-dark(#b86e00,#f0a530);--ok:light-dark(#1d7a46,#4cc47f);--off:light-dark(#9aa4ad,#4a535b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4.2vw,46px);font-weight:700;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:14px}
+.lead{color:var(--mute);max-width:68ch;margin:12px 0 0}
+.small{font-size:13px;color:var(--mute)}
+.lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;margin-top:26px}
+.lot{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:grid;gap:14px}
+.lot header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.lot h3{font-size:22px}
+.sig{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.sig i{width:10px;height:10px;border-radius:50%;background:currentColor}
+.s-red{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.s-amb{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent)}
+.s-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.s-off{color:var(--mute);background:color-mix(in srgb,var(--off) 20%,transparent)}
+.big{font-family:"Inter Tight",sans-serif;font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1}
+.big small{font-size:15px;font-weight:500;color:var(--mute);display:block;margin-top:6px;font-family:Inter,sans-serif}
+.steps{display:flex;gap:6px;flex-wrap:wrap}
+.step{flex:1 1 90px;border-top:6px solid var(--off);padding-top:6px;font-size:13px;line-height:1.3}
+.step.ok{border-color:var(--ok)}.step.amb{border-color:var(--amb)}.step.red{border-color:var(--red)}
+.ask{margin:0;padding-left:18px}.ask li{margin:3px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2vw,22px)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td[contenteditable]{cursor:text;border-radius:4px}td[contenteditable]:hover{background:color-mix(in srgb,var(--off) 15%,transparent)}
+td.need:empty::after{content:"уточнить";color:var(--amb);font-style:italic}
+input[type=date]{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;background:transparent;color:var(--ink);width:100%;max-width:150px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
+.x{min-height:32px;padding:0 8px;font-size:13px}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.rule b{display:block;font-family:"Inter Tight",sans-serif;font-size:17px;margin-bottom:4px}
+.who{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.who div{padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+pre.msg{white-space:pre-wrap;font:15px/1.55 Inter,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+pre,.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>Первая машина уже ушла, вторую можно потерять 5 декабря</h1>
+  <p class="lead">Одна страница вместо длинной переписки: что с каждой партией сейчас, где нет подтверждения и что система подсказала бы заранее. Все поля в реестре можно править: цвета пересчитываются сами.</p>
+  <div class="lots" id="lots"></div>
+  <p class="small" style="margin-top:10px">Данные взяты из сообщений Ануара от 04.12. Где в переписке нет даты или суммы, стоит «уточнить».</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Реестр: этап, план, факт, ответственный</h2>
+  <div class="bar">
+    <select id="flt" aria-label="Партия"><option value="">Обе партии</option><option>261770</option><option>261935</option></select>
+    <button id="add">+ Этап</button>
+    <button class="pri" id="copy">Скопировать статус для WhatsApp</button>
+    <button id="reset">Сбросить к исходным</button>
+  </div>
+  <div class="panel scroll">
+    <table class="stack" id="tbl">
+      <thead><tr><th></th><th>Партия</th><th>Этап</th><th>План</th><th>Факт</th><th>Ответственный</th><th>Подтверждение</th><th>Следующий шаг</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="small"><span class="dot" style="background:var(--red)"></span> срок прошёл, факта нет &nbsp; <span class="dot" style="background:var(--amb)"></span> до срока 2 дня или меньше, либо срок не назначен &nbsp; <span class="dot" style="background:var(--ok)"></span> есть факт &nbsp; <span class="dot" style="background:var(--off)"></span> впереди. Правки сохраняются только в этом браузере.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Как ИИ предупредил бы раньше</h2>
+  <p class="lead" style="margin:0 0 14px">Четыре правила, которые можно проверять по переписке каждый день. Ни одно из них не требует знаний логиста: только сравнение даты, факта и подтверждения.</p>
+  <div class="rules">
+    <div class="rule"><b>Груз готов, машины нет</b>Груз на складе, а номера машины и даты подачи нет больше 24 часов. Для 261770 сигнал пришёл бы 29 ноября, а не после отъезда машины.</div>
+    <div class="rule"><b>Предложение сгорает раньше погрузки</b>Срок КП заканчивается до даты забора. Для 261935: КП до 5.12, забор 8.12. Сигнал сегодня, с вопросом: фиксируем ставку или берём новую цену.</div>
+    <div class="rule"><b>«Подтвердили» без документа</b>Слова «завод подтвердил» без письма, номера брони или фото. Статус остаётся жёлтым, пока подтверждение не приложено.</div>
+    <div class="rule"><b>Инспекция не в графике</b>После подписания контракта нет даты инспекции Bureau Veritas. Без отчёта нет допуска к погрузке, значит бронь машины под риском.</div>
+  </div>
+  <div class="who" style="margin-top:14px">
+    <div><b>Делает ИИ</b><br>Собирает статусы из переписки, сравнивает план и факт, напоминает о сроках, готовит короткую сводку.</div>
+    <div><b>Решают люди</b><br>Бронь машины, оплата, допуск к погрузке, согласие на расходы сверх 126 000 CNY.</div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Черновик ответа Ануару</h2>
+  <pre class="msg" id="reply">Ануар, спасибо, что пояснили, теперь понятно. Мне интересно, давайте попробуем на одном примере.
+
+Я набросала, как это могло бы выглядеть: одна страница с двумя партиями, где по каждому этапу видно план, факт и есть ли письменное подтверждение. Цвет меняется сам: красный, если срок прошёл, жёлтый, если до срока два дня или срок не назначен.
+
+По вашим двум сообщениям видно четыре сигнала, которые можно было поймать заранее:
+1. 261770: груз в Хоргосе с 28.11, а номера машины нет. Сигнал был бы уже 29.11.
+2. 261935: КП действует до 5.12, а забор 8.12. Риск, что ставка изменится.
+3. 261935: «завод подтвердил» пока со слов, без письма.
+4. Отчёта BV и сверки инвойса пока нет, а без них не будет допуска к погрузке.
+
+Если пришлёте короткую хронологию по первой партии (без имён), я разложу её по датам и посмотрю, в какой день система могла бы поднять тревогу.</pre>
+  <div class="bar" style="margin-top:10px"><button class="pri" id="copyReply">Скопировать ответ</button></div>
+</div></section>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='supply-registry-v1';
+const SEED=[
+ {lot:'261770',stage:'Склад в Хоргосе согласован',plan:'',fact:'',owner:'Логист',proof:'',next:'Найти в переписке дату согласования склада'},
+ {lot:'261770',stage:'Завод доставил груз на склад',plan:'',fact:'2026-11-28',owner:'Завод',proof:'Сообщение в группе',next:'Найти, какую дату завод обещал'},
+ {lot:'261770',stage:'Машина подана (номер, дата)',plan:'2026-11-29',fact:'',owner:'Логист',proof:'',next:'Номер новой машины и дата подачи, либо резерв с ценой и сроком'},
+ {lot:'261770',stage:'Стоимость закупки металла в КЗ',plan:'',fact:'',owner:'Закупка',proof:'',next:'Посчитать разницу с ценой контракта'},
+ {lot:'261935',stage:'Ставка зафиксирована (КП)',plan:'2026-12-05',fact:'',owner:'Логист',proof:'КП до 05.12 включительно',next:'Точный час и часовой пояс; держится ли ставка на 8.12'},
+ {lot:'261935',stage:'Расходы сверх 126 000 CNY согласованы',plan:'2026-12-05',fact:'',owner:'Руководитель',proof:'',next:'Список доплат и кто даёт согласие'},
+ {lot:'261935',stage:'Бронь машины',plan:'2026-12-05',fact:'',owner:'Логист',proof:'',next:'Номер брони письменно'},
+ {lot:'261935',stage:'Отчёт Bureau Veritas',plan:'2026-12-07',fact:'',owner:'Завод',proof:'',next:'Дата инспекции'},
+ {lot:'261935',stage:'Сверка инвойса и упаковочного листа с контрактом',plan:'2026-12-07',fact:'',owner:'Закупка',proof:'',next:'Получить документы от завода'},
+ {lot:'261935',stage:'Место забора подтверждено письменно',plan:'2026-12-07',fact:'',owner:'Завод',proof:'Пока со слов логиста',next:'Письмо или сообщение от завода с адресом'},
+ {lot:'261935',stage:'Забор груза',plan:'2026-12-08',fact:'',owner:'Логист',proof:'',next:'Допуск к погрузке после BV и сверки'},
+ {lot:'261935',stage:'Прибытие без ожидания в Хоргосе',plan:'2026-12-25',fact:'',owner:'Логист',proof:'Ориентир 24–25.12',next:''}
+];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows;
+try{rows=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(rows))rows=SEED.map(r=>({...r}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}};
+const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+const d=s=>{if(!s)return null;const[y,m,dd]=s.split('-').map(Number);return new Date(y,m-1,dd)};
+const days=s=>Math.round((d(s)-today)/864e5);
+const fmt=s=>s?s.slice(8,10)+'.'+s.slice(5,7):'—';
+function st(r){
+  if(r.fact)return'ok';
+  if(!r.plan)return'amb';
+  const n=days(r.plan);
+  if(n<0)return'red';
+  if(n<=2)return'amb';
+  return'off';
+}
+const COL={ok:'var(--ok)',amb:'var(--amb)',red:'var(--red)',off:'var(--off)'};
+const WORD={ok:'есть факт',amb:'внимание',red:'просрочено',off:'по плану'};
+
+function renderLots(){
+  const box=document.getElementById('lots');
+  box.innerHTML=['261770','261935'].map(lot=>{
+    const rs=rows.filter(r=>r.lot===lot);
+    const reds=rs.filter(r=>st(r)==='red'),ambs=rs.filter(r=>st(r)==='amb');
+    const s=reds.length?'red':ambs.length?'amb':'ok';
+    const label=reds.length?'Срыв: нужен ответ сегодня':ambs.length?'Есть риск':'Под контролем';
+    let big,sub;
+    if(lot==='261770'){const f=rs.find(r=>r.fact&&/склад/i.test(r.stage));const n=f?-days(f.fact):null;big=n!=null?n+' дн.':'—';sub='груз ждёт машину на складе в Хоргосе';}
+    else{const k=rs.find(r=>/КП/.test(r.stage));const n=k&&k.plan?days(k.plan):null;big=n==null?'—':n<0?'истёк':n===0?'сегодня':n+' дн.';sub='до окончания КП (5.12), забор только 8.12';}
+    const open=[...reds,...ambs].slice(0,3).map(r=>`<li>${esc(r.next||r.stage)}</li>`).join('');
+    return `<article class="lot"><header><div><div class="small">Партия</div><h3>${lot}</h3></div><span class="sig s-${s}"><i></i>${label}</span></header>
+      <div class="big">${esc(big)}<small>${sub}</small></div>
+      <div class="steps">${rs.map(r=>`<div class="step ${st(r)}" title="${esc(WORD[st(r)])}">${esc(r.stage)}</div>`).join('')}</div>
+      ${open?`<div><b style="font-size:14px">Нужно от людей сейчас</b><ul class="ask">${open}</ul></div>`:''}</article>`;
+  }).join('');
+}
+function renderTable(){
+  const f=document.getElementById('flt').value;
+  document.querySelector('#tbl tbody').innerHTML=rows.map((r,i)=>f&&r.lot!==f?'':`<tr data-i="${i}">
+    <td><span class="dot" style="background:${COL[st(r)]}" title="${WORD[st(r)]}"></span></td>
+    <td contenteditable data-k="lot">${esc(r.lot)}</td>
+    <td contenteditable data-k="stage">${esc(r.stage)}</td>
+    <td><input type="date" data-k="plan" value="${esc(r.plan)}" aria-label="План"></td>
+    <td><input type="date" data-k="fact" value="${esc(r.fact)}" aria-label="Факт"></td>
+    <td contenteditable data-k="owner" class="need">${esc(r.owner)}</td>
+    <td contenteditable data-k="proof" class="need">${esc(r.proof)}</td>
+    <td contenteditable data-k="next">${esc(r.next)}</td>
+    <td><button class="x" data-del aria-label="Удалить этап">✕</button></td></tr>`).join('');
+}
+const render=()=>{renderLots();renderTable()};
+const tb=document.querySelector('#tbl tbody');
+tb.addEventListener('input',e=>{const tr=e.target.closest('tr');if(!tr)return;const r=rows[tr.dataset.i],k=e.target.dataset.k;if(!k)return;
+  r[k]=e.target.tagName==='INPUT'?e.target.value:e.target.textContent.trim();save();
+  if(e.target.tagName==='INPUT'){render()}else{renderLots()}});
+tb.addEventListener('focusout',e=>{if(e.target.isContentEditable)renderTable()});
+tb.addEventListener('click',e=>{if(e.target.hasAttribute('data-del')){rows.splice(+e.target.closest('tr').dataset.i,1);save();render()}});
+document.getElementById('flt').addEventListener('change',renderTable);
+document.getElementById('add').addEventListener('click',()=>{rows.push({lot:document.getElementById('flt').value||'261935',stage:'Новый этап',plan:'',fact:'',owner:'',proof:'',next:''});save();render()});
+document.getElementById('reset').addEventListener('click',()=>{rows=SEED.map(r=>({...r}));save();render();toast('Реестр сброшен')});
+const toast=m=>{const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)};
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){toast('Не удалось скопировать: выделите текст вручную')}}
+document.getElementById('copy').addEventListener('click',()=>{
+  const ico={red:'🔴',amb:'🟡',ok:'🟢',off:'⚪'};
+  const out=['*Статус поставок на '+fmt(today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0'))+'*'];
+  for(const lot of [...new Set(rows.map(r=>r.lot))]){
+    out.push('','*Партия '+lot+'*');
+    rows.filter(r=>r.lot===lot).forEach(r=>out.push(`${ico[st(r)]} ${r.stage}: план ${fmt(r.plan)}, факт ${fmt(r.fact)}${r.owner?' · '+r.owner:''}${!r.fact&&r.next?'\n   → '+r.next:''}`));
+  }
+  copy(out.join('\n'));
+});
+document.getElementById('copyReply').addEventListener('click',()=>copy(document.getElementById('reply').textContent));
+render();
+}
+</script>
+</body>
+</html>

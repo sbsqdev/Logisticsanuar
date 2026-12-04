@@ -6,160 +6,174 @@
 <meta name="robots" content="noindex">
 <title>Контроль поставок</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: диспетчерский пульт: спокойно, по делу, без обвинений
-   IDEA: пульт диспетчера поставок: машины, лампочки этапов, журнал тревог
-   PICTURE: карточки партий с обратным отсчётом и полоса «план против факта»
-   COLOUR and TYPE: стальная панель, чёрный, белый, красный тревоги; Inter Tight + Inter
-   LAYOUT: машины → хронология → реестр → ИИ-разбор → потери → вопрос ИИ */
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1f2327);--ink:light-dark(#111416,#eef1f3);--mute:light-dark(#56606a,#9aa4ad);--line:light-dark(#c3cad1,#2e343a);--red:#e8251a;--amb:light-dark(#a86400,#f0a530);--ok:light-dark(#1d7a46,#4cc47f);--off:light-dark(#9aa4ad,#4a535b)}
+/* VOICE: спокойно и крупно, как хороший секретарь: сначала главное, простыми словами
+   IDEA: лист «на сегодня» на столе руководителя: что сделать, кто, до какого числа
+   PICTURE: крупный блок «Главное сегодня» и две карточки машин со статусом словами
+   COLOUR and TYPE: белый, чёрный, красный тревоги, высокий контраст; Inter, крупный кегль
+   LAYOUT: одна колонка, крупные кнопки, всё по порядку сверху вниз, без мелких таблиц */
+:root{--fs:19px;color-scheme:light dark;--bg:light-dark(#eef1f4,#121417);--panel:light-dark(#fff,#1d2024);--ink:light-dark(#0c0e10,#f4f6f8);--mute:light-dark(#333b43,#c3cad1);--line:light-dark(#b9c1c9,#3a4148);--red:light-dark(#c4140b,#ff5a4f);--amb:light-dark(#8a5200,#ffb547);--ok:light-dark(#156337,#5fd393);--off:light-dark(#5b6670,#8a959f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(22px,3.5vw,48px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(28px,4vw,44px);max-width:24ch}
-h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:12px}
-.lead{color:var(--mute);max-width:70ch;margin:10px 0 0}
-.small{font-size:13px;color:var(--mute)}
-nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);background:var(--ink);white-space:nowrap}
-nav a{color:var(--panel);text-decoration:none;padding:8px 12px;border-radius:6px;font-size:14px;font-weight:500}
-nav a:hover{background:color-mix(in srgb,var(--panel) 15%,transparent)}
-nav .brand{font-family:"Inter Tight";font-weight:700;margin-right:8px}
-@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:clamp(14px,2vw,22px)}
-.lot{display:grid;gap:14px}
-.lot header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.sig{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:4px 10px;border-radius:99px;white-space:nowrap}
-.sig i{width:10px;height:10px;border-radius:50%;background:currentColor}
-.s-red{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
-.s-amb{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent)}
-.s-ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
-.big{font-family:"Inter Tight";font-size:clamp(34px,5vw,52px);font-weight:700;line-height:1}
-.big small{font:500 15px Inter,sans-serif;color:var(--mute);display:block;margin-top:6px}
-.steps{display:flex;gap:6px;flex-wrap:wrap}
-.step{flex:1 1 92px;border-top:6px solid var(--off);padding-top:6px;font-size:13px;line-height:1.3}
-.step.ok{border-color:var(--ok)}.step.amb{border-color:var(--amb)}.step.red{border-color:var(--red)}
-ul.ask{margin:0;padding-left:18px}
-button,select{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--panel);border-color:var(--ink)}
-button:disabled{opacity:.5;cursor:wait}
-input,textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);color:var(--ink);width:100%}
-textarea{min-height:160px;resize:vertical}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 6px;border-bottom:2px solid var(--line)}
-td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td[contenteditable]:hover{background:color-mix(in srgb,var(--off) 15%,transparent)}
-td input[type=date]{padding:4px 6px;max-width:150px}
-.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px}
-.x{min-height:32px;padding:0 8px;font-size:13px}
-.lag{font-weight:600;white-space:nowrap}
-.alert{border-left:4px solid var(--amb);padding:8px 12px;margin:8px 0;background:color-mix(in srgb,var(--amb) 7%,transparent);border-radius:0 6px 6px 0}
-.alert.red{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,transparent)}
-.alert b{display:block}
-.out{white-space:pre-wrap;line-height:1.55}
-.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
-.calc label{font-size:13px;color:var(--mute);display:grid;gap:4px}
-.res{font-family:"Inter Tight";font-size:clamp(30px,4vw,44px);font-weight:700}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.chips button{min-height:36px;font-size:14px;border-radius:99px}
+html{font-size:var(--fs);scroll-padding-top:90px}
+body{margin:0;padding-bottom:84px;background:var(--bg);color:var(--ink);font:1rem/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:900px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+h2{font-size:clamp(1.45rem,3.4vw,1.9rem);margin-bottom:.5rem}
+h3{font-size:1.3rem}
+p{margin:.4rem 0}
+.hint{color:var(--mute);font-size:.95rem}
+nav{display:flex;gap:6px;padding:8px max(4vw,10px);background:var(--ink);overflow-x:auto;white-space:nowrap;position:sticky;top:0;z-index:5}
+nav a{color:var(--panel);text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:600;font-size:1rem;flex:none}
+nav a:hover,nav a:focus-visible{background:color-mix(in srgb,var(--panel) 18%,transparent)}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin-top:14px}
+button,.btn{font:600 1.05rem Inter,sans-serif;min-height:56px;padding:0 20px;border-radius:12px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+button.pri,.btn.pri{background:var(--ink);color:var(--panel)}
+button.wa{background:#1a7f43;border-color:#1a7f43;color:#fff}
+button:disabled{opacity:.55;cursor:wait}
+input,textarea,select{font:1.05rem Inter,sans-serif;border:2px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--panel);color:var(--ink);width:100%;min-height:56px}
+textarea{min-height:150px;resize:vertical;line-height:1.5}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.bar>*{flex:1 1 220px}
+.tag{display:inline-block;font-weight:700;font-size:.95rem;padding:4px 12px;border-radius:99px;white-space:nowrap;border:2px solid currentColor}
+.t-red{color:var(--red)}.t-amb{color:var(--amb)}.t-ok{color:var(--ok)}.t-off{color:var(--off)}
+.today{border:3px solid var(--red)}
+.todo{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:12px}
+.todo li{display:grid;gap:2px;padding:14px 16px;border-radius:10px;background:color-mix(in srgb,var(--red) 7%,transparent);border-left:6px solid var(--red)}
+.todo li.amb{background:color-mix(in srgb,var(--amb) 9%,transparent);border-color:var(--amb)}
+.todo b{font-size:1.1rem}
+.who{color:var(--mute)}
+.big{font-family:"Inter Tight";font-size:clamp(2.4rem,8vw,3.4rem);font-weight:700;line-height:1}
+.lot header{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.list li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.list li .tag{flex:none}
+.stage{display:grid;gap:6px;padding:16px 0;border-top:2px solid var(--line)}
+.stage:first-of-type{border-top:0}
+.kv{display:flex;gap:18px;flex-wrap:wrap}
+.kv span{white-space:nowrap}
+.alarm{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--amb) 10%,transparent);border-left:6px solid var(--amb)}
+.row{padding:16px 0;border-top:2px solid var(--line);display:grid;gap:10px}
+.row:first-child{border-top:0}
+.row .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.row label{display:grid;gap:4px;font-size:.95rem;color:var(--mute)}
+.row .acts{display:flex;gap:10px;flex-wrap:wrap}
+.row .acts button{flex:1 1 180px}
+.out{white-space:pre-wrap;font-size:1.1rem;line-height:1.65}
+.res{font-family:"Inter Tight";font-size:clamp(2rem,6vw,2.8rem);font-weight:700}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.calc label{display:grid;gap:6px;font-weight:600}
+.chips{display:grid;gap:10px;margin:12px 0}
+.chips button{justify-content:flex-start;text-align:left;min-height:56px;padding:10px 16px;border-width:2px;line-height:1.35}
+.size{position:fixed;right:12px;bottom:12px;display:flex;gap:6px;z-index:6}
+.size button{min-height:52px;min-width:56px;padding:0 10px;box-shadow:0 2px 10px rgb(0 0 0/.2)}
 #gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:16px}
 #gate[hidden]{display:none}
-#gate form{max-width:420px;width:100%;display:grid;gap:12px}
-.err{color:var(--red);font-size:14px;min-height:1.2em}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30}
+#gate form{max-width:480px;width:100%;display:grid;gap:14px}
+.err{color:var(--red);font-weight:600;min-height:1.4em}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:14px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;font-weight:600;max-width:92vw}
 .toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:700;font-size:1.1rem;padding:10px 0;min-height:44px}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
-pre,.scroll{overflow-x:auto}.scroll a{flex:none}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+</style></head>
 <body>
 
 <div id="gate"><form id="gateForm" class="card">
-  <h2 style="margin:0">Контроль поставок</h2>
-  <p class="small" style="margin:0">Введите код доступа. Он нужен, чтобы данные поставок и ИИ были видны только своим.</p>
-  <input id="codeIn" type="password" autocomplete="current-password" placeholder="Код доступа" aria-label="Код доступа">
+  <h1>Контроль поставок</h1>
+  <p>Введите код доступа. Его нужно ввести один раз, дальше телефон его запомнит.</p>
+  <input id="codeIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" aria-label="Код доступа">
   <button class="pri" type="submit">Войти</button>
   <div class="err" id="gateErr" role="alert"></div>
 </form></div>
 
-<nav class="scroll" aria-label="Разделы">
-  <span class="brand" style="color:var(--panel);padding:8px 0">Евро-Плита · поставки</span>
-  <a href="#cars">Машины</a><a href="#history">План и факт</a><a href="#registry">Реестр</a><a href="#ai">ИИ-разбор</a><a href="#loss">Потери</a><a href="#ask">Спросить ИИ</a>
+<nav aria-label="Разделы">
+  <a href="#main">Главное</a><a href="#cars">Машины</a><a href="#ask">Спросить</a><a href="#todo">Список дел</a><a href="#history">Что было</a><a href="#chat">Разобрать чат</a><a href="#loss">Убытки</a>
 </nav>
 
-<section class="band" id="cars"><div class="wrap">
+<section class="band" id="main"><div class="wrap">
+  <p class="hint" id="dateLine"></p>
   <h1 id="headline">Загрузка…</h1>
-  <p class="lead">Каждая машина: где груз, что подтверждено документом и что нужно от людей сейчас. ИИ (DeepSeek) читает переписку и поднимает тревогу. Бронь, оплату и допуск к погрузке подтверждают люди.</p>
-  <div class="grid2" id="lots" style="margin-top:22px"></div>
-  <div class="bar" style="margin-top:14px">
-    <button class="pri" id="briefAi">ИИ-статус для WhatsApp</button>
-    <button id="briefLocal">Быстрый статус без ИИ</button>
+  <div class="card today">
+    <h2>Главное сегодня</h2>
+    <p class="hint">Что нужно сделать, кто делает и до какого числа.</p>
+    <ul class="todo" id="todayList"></ul>
+  </div>
+  <div class="bar">
+    <button class="wa" id="sendWa">Отправить статус в WhatsApp</button>
+    <button id="briefAi">Попросить ИИ написать статус</button>
   </div>
   <div class="card out" id="briefOut" hidden></div>
 </div></section>
 
-<section class="band" id="history" style="padding-top:0"><div class="wrap">
-  <h2>План против факта: где терялось время</h2>
-  <p class="lead" style="margin:0 0 12px">По переписке в группе. В последней колонке — в какой день система подняла бы тревогу и что попросила бы сделать.</p>
-  <div class="bar"><select id="hFlt" aria-label="Партия"><option value="261770">261770 — первая машина</option><option value="261935">261935 — вторая машина</option></select></div>
-  <div class="card scroll"><table class="stack" id="hTbl"><thead><tr><th>Этап</th><th>План</th><th>Факт</th><th>Отставание</th><th>Ответственный</th><th>Что произошло</th><th>Тревога ИИ</th></tr></thead><tbody></tbody></table></div>
+<section class="band" id="cars" style="padding-top:0"><div class="wrap">
+  <h2>Две машины</h2>
+  <div id="lots"></div>
 </div></section>
 
-<section class="band" id="registry" style="padding-top:0"><div class="wrap">
-  <h2>Реестр: открытые этапы</h2>
-  <div class="bar">
-    <select id="rFlt" aria-label="Партия"><option value="">Обе партии</option><option>261770</option><option>261935</option></select>
-    <button id="add">+ Этап</button>
-    <button id="reset">Сбросить к данным из переписки</button>
-  </div>
-  <div class="card scroll"><table class="stack" id="rTbl"><thead><tr><th></th><th>Партия</th><th>Этап</th><th>План</th><th>Факт</th><th>Ответственный</th><th>Подтверждение</th><th>Следующий шаг</th><th></th></tr></thead><tbody></tbody></table></div>
-  <p class="small"><span class="dot" style="background:var(--red)"></span> срок прошёл, факта нет · <span class="dot" style="background:var(--amb)"></span> до срока 2 дня и меньше, или срок не назначен · <span class="dot" style="background:var(--ok)"></span> есть факт · <span class="dot" style="background:var(--off)"></span> впереди. Правки хранятся в этом браузере.</p>
-</div></section>
-
-<section class="band" id="ai" style="padding-top:0"><div class="wrap">
-  <h2>ИИ-разбор переписки</h2>
-  <p class="lead" style="margin:0 0 12px">Вставьте новые сообщения из WhatsApp или загрузите экспорт чата (.txt). DeepSeek найдёт события, сигналы риска и предложит обновить реестр. Номера телефонов лучше убрать перед отправкой.</p>
-  <div class="card" style="display:grid;gap:10px">
-    <textarea id="chatIn" placeholder="04.12.2026, 20:45 - Логист: Статус на 04.12..."></textarea>
+<section class="band" id="ask" style="padding-top:0"><div class="wrap">
+  <h2>Спросить помощника</h2>
+  <p>Нажмите на готовый вопрос, напишите свой или скажите голосом.</p>
+  <div class="chips" id="chips"></div>
+  <div class="card" style="display:grid;gap:12px">
+    <textarea id="qIn" style="min-height:100px" placeholder="Ваш вопрос"></textarea>
     <div class="bar" style="margin:0">
-      <input type="file" id="chatFile" accept=".txt,text/plain" style="max-width:320px" aria-label="Файл переписки">
-      <button class="pri" id="extract">Разобрать переписку</button>
-      <span class="small" id="exState"></span>
+      <button id="micBtn" hidden>Сказать голосом</button>
+      <button class="pri" id="askBtn">Спросить</button>
     </div>
+    <p class="hint" id="askState" role="status"></p>
+    <div class="out" id="askOut"></div>
+    <div class="bar" id="askActs" hidden style="margin:0"><button id="readBtn">Прочитать вслух</button><button id="copyAns">Скопировать ответ</button></div>
   </div>
-  <div id="exOut" style="margin-top:14px"></div>
+  <p class="hint">Помощник подсказывает. Бронь, оплату и погрузку решают люди.</p>
+</div></section>
+
+<section class="band" id="todo" style="padding-top:0"><div class="wrap">
+  <h2>Список дел по машинам</h2>
+  <p>Когда дело сделано, нажмите «Сделано сегодня». Даты можно поменять.</p>
+  <div class="bar" style="margin-bottom:6px">
+    <select id="rFlt" aria-label="Какая машина"><option value="">Обе машины</option><option value="261770">Первая машина, 261770</option><option value="261935">Вторая машина, 261935</option></select>
+    <button id="add">Добавить дело</button>
+  </div>
+  <div class="card" id="rows"></div>
+  <details class="card"><summary>Вернуть список как было в переписке</summary><p>Ваши отметки в этом списке пропадут.</p><button id="reset">Да, вернуть как было</button></details>
+</div></section>
+
+<section class="band" id="history" style="padding-top:0"><div class="wrap">
+  <h2>Что было: план и факт</h2>
+  <p>По переписке в группе. Видно, где терялись дни и когда помощник поднял бы тревогу.</p>
+  <div class="bar"><select id="hFlt" aria-label="Какая машина"><option value="261770">Первая машина, 261770</option><option value="261935">Вторая машина, 261935</option></select></div>
+  <div class="card" id="hist"></div>
+</div></section>
+
+<section class="band" id="chat" style="padding-top:0"><div class="wrap">
+  <h2>Разобрать переписку</h2>
+  <p>Скопируйте сообщения из WhatsApp и вставьте сюда. Помощник найдёт риски и предложит, что обновить в списке дел.</p>
+  <div class="card" style="display:grid;gap:12px">
+    <textarea id="chatIn" placeholder="Вставьте сюда сообщения"></textarea>
+    <label class="hint">Или выберите файл с перепиской (.txt):<input type="file" id="chatFile" accept=".txt,text/plain"></label>
+    <button class="pri" id="extract">Разобрать</button>
+    <p class="hint" id="exState" role="status"></p>
+  </div>
+  <div id="exOut"></div>
 </div></section>
 
 <section class="band" id="loss" style="padding-top:0"><div class="wrap">
   <h2>Сколько стоила задержка</h2>
-  <p class="lead" style="margin:0 0 12px">Цена по контракту 261770 посчитана из переписки: остаток 70 % = 21 699,20 USD, значит весь металл ≈ 30 999 USD за 28,1 т. Впишите, сколько и почём купили в Казахстане.</p>
+  <p>Металл по контракту обошёлся примерно в 1 103 доллара за тонну. Впишите, сколько тонн и по какой цене купили в Казахстане.</p>
   <div class="card calc">
-    <label>Купили в КЗ, т<input id="lT" type="number" min="0" step="0.1" inputmode="decimal" value="0"></label>
-    <label>Цена в КЗ, USD/т<input id="lP" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
-    <label>Цена контракта, USD/т<input id="lC" type="number" min="0" step="1" inputmode="decimal" value="1103"></label>
-    <label>Доп. расходы (хранение, машина), USD<input id="lX" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
-    <div><div class="small">Переплата</div><div class="res" id="lR">0 USD</div></div>
+    <label>Купили в Казахстане, тонн<input id="lT" type="number" min="0" step="0.1" inputmode="decimal" value="0"></label>
+    <label>Цена в Казахстане, долларов за тонну<input id="lP" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
+    <label>Другие расходы (хранение, машина), долларов<input id="lX" type="number" min="0" step="1" inputmode="decimal" value="0"></label>
+    <label>Цена по контракту, долларов за тонну<input id="lC" type="number" min="0" step="1" inputmode="decimal" value="1103"></label>
+    <div><div style="font-weight:600">Переплатили</div><div class="res" id="lR">0 $</div></div>
   </div>
 </div></section>
 
-<section class="band" id="ask" style="padding-top:0"><div class="wrap">
-  <h2>Спросить ИИ</h2>
-  <div class="card" style="display:grid;gap:10px">
-    <div class="chips" id="chips"></div>
-    <textarea id="qIn" style="min-height:80px" placeholder="Например: что нужно решить до конца дня 05.12?"></textarea>
-    <div class="bar" style="margin:0"><button class="pri" id="askBtn">Спросить</button><span class="small" id="askState"></span></div>
-    <div class="out" id="askOut"></div>
-  </div>
-  <p class="small">Ответы ИИ — подсказка. Решения о брони, оплате и погрузке принимают люди.</p>
-</div></section>
-
+<div class="size" aria-label="Размер текста"><button id="aMinus" aria-label="Текст мельче">А−</button><button id="aPlus" aria-label="Текст крупнее">А+</button></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -172,118 +186,128 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const days=s=>Math.round((pd(s)-today)/864e5);
-const fmt=s=>isDate(s)?s.slice(8,10)+'.'+s.slice(5,7):(s||'—');
-const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200)};
-async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){toast('Выделите текст и скопируйте вручную')}}
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+const fmt=s=>isDate(s)?pd(s).getDate()+' '+MON[pd(s).getMonth()]:(s||'нет даты');
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
+const dn=n=>pl(n,'день','дня','дней');
+const when=s=>{if(!isDate(s))return'срок не назначен';const n=days(s);return n<0?'было нужно '+fmt(s)+', опоздание '+dn(-n):n===0?'сегодня':n===1?'завтра, '+fmt(s):'до '+fmt(s)+' (через '+dn(n)+')'};
+const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2600)};
+async function copy(txt){try{await navigator.clipboard.writeText(txt);toast('Скопировано')}catch(e){toast('Не получилось скопировать')}}
+const LOTNAME={'261770':'Первая машина','261935':'Вторая машина'};
+
+/* размер текста */
+let fs=store.get('sp-fs')||19;const setFs=v=>{fs=Math.min(28,Math.max(16,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('sp-fs',fs)};setFs(fs);
+$('aPlus').addEventListener('click',()=>setFs(fs+2));$('aMinus').addEventListener('click',()=>setFs(fs-2));
 
 let code=store.get('sp-code')||'',seed=null,rows=[],timeline=[];
 async function api(body){
   const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,code})});
-  const j=await r.json().catch(()=>({error:'Сервер вернул ошибку '+r.status}));
-  if(!r.ok)throw Object.assign(new Error(j.error||('Ошибка '+r.status)),{status:r.status});
+  const j=await r.json().catch(()=>({error:'Сервер не ответил, попробуйте ещё раз'}));
+  if(!r.ok)throw Object.assign(new Error(j.error||'Ошибка, попробуйте ещё раз'),{status:r.status});
   return j;
 }
 async function login(){
-  try{
-    seed=await api({mode:'seed'});
-    store.set('sp-code',code);$('gate').hidden=true;
-    timeline=seed.timeline;
-    rows=store.get('sp-rows')||seed.registry.map(r=>({...r}));
-    $('lC').value=seed.contractPriceUsdPerT;
-    render();
-  }catch(e){$('gate').hidden=false;$('gateErr').textContent=code?e.message:'';}
+  try{seed=await api({mode:'seed'});store.set('sp-code',code);$('gate').hidden=true;timeline=seed.timeline;rows=store.get('sp-rows-v2')||seed.registry.map(r=>({...r}));render()}
+  catch(e){$('gate').hidden=false;$('gateErr').textContent=code?e.message:''}
 }
 $('gateForm').addEventListener('submit',e=>{e.preventDefault();code=$('codeIn').value.trim();$('gateErr').textContent='Проверяю…';login()});
 
 function st(r){if(r.fact)return'ok';if(!isDate(r.plan))return'amb';const n=days(r.plan);return n<0?'red':n<=2?'amb':'off'}
-const COL={ok:'var(--ok)',amb:'var(--amb)',red:'var(--red)',off:'var(--off)'};
-const save=()=>store.set('sp-rows',rows);
+const WORD={ok:'Сделано',amb:'Срочно',red:'Опоздание',off:'Впереди'};
+const tag=s=>`<span class="tag t-${s}">${WORD[s]}</span>`;
+const save=()=>store.set('sp-rows-v2',rows);
+const urgent=()=>rows.map((r,i)=>({...r,i,s:st(r)})).filter(r=>r.s==='red'||r.s==='amb').sort((a,b)=>(a.s==='red'?0:1)-(b.s==='red'?0:1)||(a.plan||'9').localeCompare(b.plan||'9'));
 
+function renderMain(){
+  $('dateLine').textContent='Сегодня '+WD[today.getDay()]+', '+today.getDate()+' '+MON[today.getMonth()];
+  const u=urgent();const nr=u.filter(r=>r.s==='red').length;
+  $('headline').textContent=!u.length?'Сегодня всё идёт по плану':nr?`Опоздание: ${pl(nr,'дело','дела','дел')}. Ещё ${u.length-nr} срочно.`:`Срочных дел: ${u.length}`;
+  $('todayList').innerHTML=u.slice(0,5).map(r=>`<li class="${r.s==='red'?'':'amb'}"><b>${esc(r.next||r.stage)}</b><span>${esc(LOTNAME[r.lot]||r.lot)} · ${esc(r.stage)}</span><span class="who">Кто: ${esc(r.owner||'не назначен')} · ${esc(when(r.plan))}</span></li>`).join('')||'<li class="amb"><b>Срочных дел нет</b></li>';
+}
 function renderLots(){
-  const lots=Object.keys(seed.lots);
-  let worst='ok';
-  $('lots').innerHTML=lots.map(lot=>{
-    const L=seed.lots[lot];const rs=rows.filter(r=>r.lot===lot);
-    const reds=rs.filter(r=>st(r)==='red'),ambs=rs.filter(r=>st(r)==='amb');
-    const s=reds.length?'red':ambs.length?'amb':'ok';
-    if(s==='red'||(s==='amb'&&worst==='ok'))worst=s;
-    let big='—',sub='';
-    if(lot==='261770'){const n=-days('2026-11-28');big=n+' дн.';sub='груз на складе в Хоргосе без машины (с 28.11)'}
-    else{const k=rs.find(r=>/Бронь/.test(r.stage));if(k&&isDate(k.plan)){const n=days(k.plan);big=k.fact?'есть':n<0?'истёк':n===0?'сегодня':n+' дн.';sub=k.fact?'бронь подтверждена':'до конца КП и брони машины'}}
-    const open=[...reds,...ambs].slice(0,3).map(r=>`<li>${esc(r.next||r.stage)} <span class="small">· ${esc(r.owner)}</span></li>`).join('');
-    return `<article class="card lot"><header><div><div class="small">${esc(L.title)} · ${esc(L.cargo)}</div><h3 style="font-size:24px">${esc(lot)}</h3></div><span class="sig s-${s}"><i></i>${s==='red'?'Срыв срока':s==='amb'?'Есть риск':'Под контролем'}</span></header>
-    <div class="big">${esc(big)}<small>${esc(sub)}</small></div>
-    <div class="steps">${rs.map(r=>`<div class="step ${st(r)}">${esc(r.stage)}</div>`).join('')}</div>
-    ${open?`<div><b style="font-size:14px">Нужно от людей сейчас</b><ul class="ask">${open}</ul></div>`:''}
-    <div class="small">${esc(L.route)}</div></article>`;
-  }).join('');
-  const nr=rows.filter(r=>st(r)==='red').length,na=rows.filter(r=>st(r)==='amb').length;
-  const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
-  $('headline').textContent=nr?`Просрочено: ${pl(nr,'этап','этапа','этапов')}, под риском ещё ${na}`:na?`${pl(na,'этап требует','этапа требуют','этапов требуют')} решения в ближайшие 2 дня`:'Все этапы идут по плану';
+  $('lots').innerHTML=Object.keys(seed.lots).map(lot=>{
+    const L=seed.lots[lot];const rs=rows.filter(r=>r.lot===lot);const ss=rs.map(st);
+    const s=ss.includes('red')?'red':ss.includes('amb')?'amb':'ok';
+    let big='',sub='';
+    if(lot==='261770'){big=dn(-days('2026-11-28'));sub='груз стоит на складе в Хоргосе и ждёт машину (с 28 ноября)'}
+    else{const k=rs.find(r=>/Бронь/.test(r.stage));if(k){if(k.fact){big='Бронь есть';sub=''}else if(isDate(k.plan)){const n=days(k.plan);big=n<0?'Срок прошёл':n===0?'Сегодня':dn(n);sub='осталось, чтобы забронировать машину по цене 126 000 юаней'}}}
+    return `<article class="card lot"><header><div><h3>${esc(LOTNAME[lot])}, ${esc(lot)}</h3><p class="hint">${esc(L.cargo)} · ${esc(L.route)}</p></div>${tag(s==='ok'?'ok':s)}</header>
+      <div class="big" style="margin-top:10px">${esc(big)}</div><p>${esc(sub)}</p>
+      <ul class="list">${rs.map(r=>`<li>${tag(st(r))}<span>${esc(r.stage)}</span></li>`).join('')}</ul></article>`}).join('');
 }
-function renderHistory(){
+function renderHist(){
   const lot=$('hFlt').value;
-  $('hTbl').tBodies[0].innerHTML=timeline.filter(r=>r.lot===lot).map(r=>{
-    let lag='';
-    if(isDate(r.plan)){const end=isDate(r.fact)?pd(r.fact):today;const n=Math.round((end-pd(r.plan))/864e5);lag=n>0?`<span class="lag" style="color:${isDate(r.fact)?'var(--amb)':'var(--red)'}">+${n} дн.${isDate(r.fact)?'':' и идёт'}</span>`:'<span class="lag" style="color:var(--ok)">в срок</span>'}
-    return `<tr><td><b>${esc(r.stage)}</b></td><td class="num">${esc(fmt(r.plan))}</td><td class="num">${esc(fmt(r.fact))}</td><td>${lag}</td><td>${esc(r.owner)}</td><td>${esc(r.note)}</td><td>${r.alert?`<b>${esc(fmt(r.alert))}:</b> ${esc(r.alertText)}`:''}</td></tr>`}).join('');
+  $('hist').innerHTML=timeline.filter(r=>r.lot===lot).map(r=>{
+    let lag='';if(isDate(r.plan)){const end=isDate(r.fact)?pd(r.fact):today;const n=Math.round((end-pd(r.plan))/864e5);lag=n>0?`<span class="tag t-${isDate(r.fact)?'amb':'red'}">Опоздание ${dn(n)}${isDate(r.fact)?'':', ещё не сделано'}</span>`:'<span class="tag t-ok">Вовремя</span>'}
+    return `<div class="stage"><h3>${esc(r.stage)}</h3><div class="kv"><span>План: <b>${esc(fmt(r.plan))}</b></span><span>Факт: <b>${esc(isDate(r.fact)?fmt(r.fact):'ещё нет')}</b></span><span>Кто: ${esc(r.owner)}</span></div>${lag?'<div>'+lag+'</div>':''}<p>${esc(r.note)}</p>${r.alert?`<div class="alarm"><b>Помощник предупредил бы ${esc(fmt(r.alert))}:</b> ${esc(r.alertText)}</div>`:''}</div>`}).join('');
 }
-function renderReg(){
+function renderRows(){
   const f=$('rFlt').value;
-  $('rTbl').tBodies[0].innerHTML=rows.map((r,i)=>f&&r.lot!==f?'':`<tr data-i="${i}">
-   <td><span class="dot" style="background:${COL[st(r)]}"></span></td>
-   <td contenteditable data-k="lot">${esc(r.lot)}</td><td contenteditable data-k="stage">${esc(r.stage)}</td>
-   <td><input type="date" data-k="plan" value="${isDate(r.plan)?r.plan:''}" aria-label="План"></td>
-   <td><input type="date" data-k="fact" value="${isDate(r.fact)?r.fact:''}" aria-label="Факт"></td>
-   <td contenteditable data-k="owner">${esc(r.owner)}</td><td contenteditable data-k="proof">${esc(r.proof)}</td><td contenteditable data-k="next">${esc(r.next)}</td>
-   <td><button class="x" data-del aria-label="Удалить">✕</button></td></tr>`).join('');
+  $('rows').innerHTML=rows.map((r,i)=>f&&r.lot!==f?'':`<div class="row" data-i="${i}">
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${tag(st(r))}<b style="font-size:1.1rem">${esc(r.stage)}</b></div>
+    <div>${esc(LOTNAME[r.lot]||r.lot)} · Кто: ${esc(r.owner||'не назначен')} · ${esc(r.fact?'сделано '+fmt(r.fact):when(r.plan))}</div>
+    ${!r.fact&&r.next?`<div>Что сделать: <b>${esc(r.next)}</b></div>`:''}${r.proof?`<div class="hint">Подтверждение: ${esc(r.proof)}</div>`:''}
+    <details><summary>Изменить</summary><div class="fields">
+      <label>Что за дело<input data-k="stage" value="${esc(r.stage)}"></label>
+      <label>Кто отвечает<input data-k="owner" value="${esc(r.owner)}"></label>
+      <label>До какого числа<input type="date" data-k="plan" value="${isDate(r.plan)?r.plan:''}"></label>
+      <label>Когда сделано<input type="date" data-k="fact" value="${isDate(r.fact)?r.fact:''}"></label>
+      <label>Что сделать дальше<input data-k="next" value="${esc(r.next)}"></label>
+      <label>Подтверждение (письмо, номер брони)<input data-k="proof" value="${esc(r.proof)}"></label>
+    </div><div class="acts" style="margin-top:10px"><button data-del>Удалить это дело</button></div></details>
+    <div class="acts">${r.fact?'<button data-undo>Отменить «сделано»</button>':'<button class="pri" data-done>Сделано сегодня</button>'}</div></div>`).join('')||'<p>Дел нет.</p>';
 }
-const render=()=>{renderLots();renderHistory();renderReg()};
-const tb=$('rTbl').tBodies[0];
-tb.addEventListener('input',e=>{const tr=e.target.closest('tr'),k=e.target.dataset.k;if(!tr||!k)return;rows[tr.dataset.i][k]=e.target.tagName==='INPUT'?e.target.value:e.target.textContent.trim();save();if(e.target.tagName==='INPUT')render();else renderLots()});
-tb.addEventListener('focusout',e=>{if(e.target.isContentEditable)renderReg()});
-tb.addEventListener('click',e=>{if(e.target.hasAttribute('data-del')){rows.splice(+e.target.closest('tr').dataset.i,1);save();render()}});
-$('rFlt').addEventListener('change',renderReg);$('hFlt').addEventListener('change',renderHistory);
-$('add').addEventListener('click',()=>{rows.push({lot:$('rFlt').value||'261935',stage:'Новый этап',plan:'',fact:'',owner:'',proof:'',next:''});save();render()});
-$('reset').addEventListener('click',()=>{rows=seed.registry.map(r=>({...r}));save();render();toast('Реестр сброшен')});
+const render=()=>{renderMain();renderLots();renderHist();renderRows()};
+const box=$('rows');
+box.addEventListener('change',e=>{const row=e.target.closest('.row'),k=e.target.dataset.k;if(!row||!k)return;rows[row.dataset.i][k]=e.target.value.trim();save();render();toast('Сохранено')});
+box.addEventListener('click',e=>{const row=e.target.closest('.row');if(!row)return;const r=rows[row.dataset.i];
+  if(e.target.hasAttribute('data-done')){r.fact=iso(today);save();render();toast('Отмечено: сделано')}
+  else if(e.target.hasAttribute('data-undo')){r.fact='';save();render()}
+  else if(e.target.hasAttribute('data-del')){if(e.target.dataset.sure){rows.splice(+row.dataset.i,1);save();render();toast('Удалено')}else{e.target.dataset.sure=1;e.target.textContent='Нажмите ещё раз, чтобы удалить'}}});
+$('rFlt').addEventListener('change',renderRows);$('hFlt').addEventListener('change',renderHist);
+$('add').addEventListener('click',()=>{rows.unshift({lot:$('rFlt').value||'261935',stage:'Новое дело',plan:'',fact:'',owner:'',proof:'',next:''});save();render();const d=box.querySelector('details');if(d){d.open=true;d.querySelector('input').focus()}});
+$('reset').addEventListener('click',()=>{rows=seed.registry.map(r=>({...r}));save();render();toast('Список возвращён')});
 
-function localBrief(){
-  const ico={red:'🔴',amb:'🟡',ok:'🟢',off:'⚪'};const out=['*Статус поставок на '+fmt(iso(today))+'*'];
-  for(const lot of [...new Set(rows.map(r=>r.lot))]){out.push('','*'+lot+'*');rows.filter(r=>r.lot===lot).forEach(r=>out.push(`${ico[st(r)]} ${r.stage}: план ${fmt(r.plan)}, факт ${fmt(r.fact)} · ${r.owner}${!r.fact&&r.next?'\n   → '+r.next:''}`))}
+function statusText(){
+  const out=['*Статус поставок, '+today.getDate()+' '+MON[today.getMonth()]+'*'];
+  for(const lot of Object.keys(seed.lots)){out.push('','*'+LOTNAME[lot]+', '+lot+'*');rows.filter(r=>r.lot===lot&&!r.fact).forEach(r=>out.push(`${{red:'🔴',amb:'🟡',off:'⚪'}[st(r)]} ${r.next||r.stage} — ${r.owner||'кто?'}, ${when(r.plan)}`))}
   return out.join('\n');
 }
-function showBrief(txt){const o=$('briefOut');o.hidden=false;o.textContent=txt;const b=document.createElement('button');b.textContent='Скопировать';b.style.marginTop='10px';b.addEventListener('click',()=>copy(txt));o.append(document.createElement('br'),b)}
-$('briefLocal').addEventListener('click',()=>showBrief(localBrief()));
-async function busy(btn,stateEl,fn){btn.disabled=true;stateEl&&(stateEl.textContent='ИИ думает, до минуты…');try{await fn();stateEl&&(stateEl.textContent='')}catch(e){if(e.status===401){$('gate').hidden=false}stateEl?stateEl.textContent=e.message:toast(e.message)}finally{btn.disabled=false}}
-$('briefAi').addEventListener('click',e=>busy(e.currentTarget,null,async()=>{toast('ИИ готовит статус…');const j=await api({mode:'brief',registry:rows,timeline});showBrief(j.answer)}));
+const wa=txt=>{location.href='https://wa.me/?text='+encodeURIComponent(txt)};
+$('sendWa').addEventListener('click',()=>wa(statusText()));
+function showBrief(txt){const o=$('briefOut');o.hidden=false;o.textContent=txt;const b1=document.createElement('button');b1.className='wa';b1.textContent='Отправить в WhatsApp';b1.addEventListener('click',()=>wa(txt));const b2=document.createElement('button');b2.textContent='Скопировать';b2.addEventListener('click',()=>copy(txt));const bar=document.createElement('div');bar.className='bar';bar.append(b1,b2);o.append(bar)}
+async function busy(btn,stateEl,fn){const old=btn.textContent;btn.disabled=true;btn.textContent='Подождите, до минуты…';stateEl&&(stateEl.textContent='');try{await fn()}catch(e){if(e.status===401)$('gate').hidden=false;(stateEl?stateEl.textContent=e.message:toast(e.message))}finally{btn.disabled=false;btn.textContent=old}}
+$('briefAi').addEventListener('click',e=>busy(e.currentTarget,null,async()=>{const j=await api({mode:'brief',registry:rows,timeline});showBrief(j.answer)}));
 
-$('chatFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('chatIn').value=(await f.text()).slice(0,100000);toast('Файл загружен: '+f.name)});
+/* вопросы */
+const Q=['Что нужно решить сегодня?','Почему первая машина опоздала?','Что изменить в следующем заказе?','Какие риски по второй машине?'];
+$('chips').innerHTML=Q.map(q=>`<button type="button">${esc(q)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('qIn').value=b.textContent;$('askBtn').click()}});
+let lastAns='';
+$('askBtn').addEventListener('click',e=>busy(e.currentTarget,$('askState'),async()=>{const q=$('qIn').value.trim();if(!q)throw new Error('Напишите или скажите вопрос');$('askOut').textContent='';$('askActs').hidden=true;const j=await api({mode:'ask',question:q,registry:rows,timeline});lastAns=j.answer;$('askOut').textContent=lastAns;$('askActs').hidden=false;$('askOut').scrollIntoView({block:'start',behavior:'smooth'})}));
+$('copyAns').addEventListener('click',()=>copy(lastAns));
+const synth=window.speechSynthesis;
+$('readBtn').addEventListener('click',()=>{if(!synth){toast('Телефон не умеет читать вслух');return}if(synth.speaking){synth.cancel();$('readBtn').textContent='Прочитать вслух';return}const u=new SpeechSynthesisUtterance(lastAns.replace(/[*#_]/g,''));u.lang='ru-RU';u.rate=.9;u.onend=()=>{$('readBtn').textContent='Прочитать вслух'};synth.speak(u);$('readBtn').textContent='Остановить чтение'});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const mic=$('micBtn');mic.hidden=false;let rec=null;mic.addEventListener('click',()=>{if(rec){rec.stop();return}rec=new SR();rec.lang='ru-RU';rec.interimResults=true;mic.textContent='Говорите… (нажмите, чтобы закончить)';rec.onresult=ev=>{$('qIn').value=[...ev.results].map(x=>x[0].transcript).join(' ')};rec.onerror=()=>toast('Не расслышал, попробуйте ещё раз');rec.onend=()=>{rec=null;mic.textContent='Сказать голосом'};rec.start()})}
+
+/* разбор чата */
+$('chatFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;$('chatIn').value=(await f.text()).slice(0,100000);toast('Файл загружен')});
 let lastEx=null;
-$('extract').addEventListener('click',e=>busy(e.currentTarget,$('exState'),async()=>{
-  const text=$('chatIn').value.trim();if(!text)throw new Error('Вставьте переписку или выберите файл');
-  const j=await api({mode:'extract',text,registry:rows,timeline});lastEx=j.result||{};renderEx();
-}));
+$('extract').addEventListener('click',e=>busy(e.currentTarget,$('exState'),async()=>{const text=$('chatIn').value.trim();if(!text)throw new Error('Сначала вставьте сообщения');const j=await api({mode:'extract',text,registry:rows,timeline});lastEx=j.result||{};renderEx()}));
 function renderEx(){
-  const r=lastEx,o=$('exOut');const sig=Array.isArray(r.signals)?r.signals:[],ev=Array.isArray(r.events)?r.events:[],up=Array.isArray(r.updates)?r.updates:[],lots=Array.isArray(r.lots)?r.lots:[];
-  o.innerHTML=`<div class="grid2">
-   <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Сигналы риска (${sig.length})</h3>${sig.map(s=>`<div class="alert ${s.level==='red'?'red':''}"><b>${esc(fmt(s.date))} · ${esc(s.lot)}: ${esc(s.text)}</b>${esc(s.action)}</div>`).join('')||'<p class="small">Сигналов нет.</p>'}
-   ${lots.map(l=>`<p><span class="sig s-${l.status==='red'?'red':l.status==='amb'||l.status==='amber'?'amb':'ok'}"><i></i>${esc(l.lot)}</span> ${esc(l.summary)}</p>`).join('')}</div>
-   <div class="card"><h3 style="font-size:20px;margin-bottom:8px">Предложено обновить реестр (${up.length})</h3>
-   <div class="scroll"><table><tbody>${up.map(u=>`<tr><td>${esc(u.lot)}</td><td>${esc(u.stage)}</td><td class="num">${esc(fmt(u.plan))}</td><td class="num">${esc(fmt(u.fact))}</td><td>${esc(u.next)}</td></tr>`).join('')}</tbody></table></div>
-   ${up.length?'<div class="bar" style="margin-top:10px"><button class="pri" id="apply">Применить к реестру</button></div><p class="small">Проверьте перед применением: ИИ может ошибиться в дате.</p>':''}</div></div>
-   <details class="card" style="margin-top:14px"><summary>События из переписки (${ev.length})</summary><div class="scroll"><table class="stack"><thead><tr><th>Дата</th><th>Партия</th><th>Этап</th><th>Тип</th><th>Что</th></tr></thead><tbody>${ev.map(x=>`<tr><td class="num">${esc(fmt(x.date))}</td><td>${esc(x.lot)}</td><td>${esc(x.stage)}</td><td>${esc(x.kind)}</td><td>${esc(x.text)}</td></tr>`).join('')}</tbody></table></div></details>`;
-  const ap=$('apply');if(ap)ap.addEventListener('click',()=>{let n=0;for(const u of up){const ex=rows.find(r=>r.lot===String(u.lot)&&r.stage===u.stage);const v={lot:String(u.lot||''),stage:String(u.stage||''),plan:isDate(u.plan)?u.plan:'',fact:isDate(u.fact)?u.fact:'',owner:String(u.owner||''),proof:String(u.proof||''),next:String(u.next||'')};if(ex){for(const k in v)if(v[k])ex[k]=v[k]}else rows.push(v);n++}save();render();toast('Обновлено этапов: '+n);location.hash='registry'});
+  const r=lastEx,A=x=>Array.isArray(x)?x:[];const sig=A(r.signals),up=A(r.updates),lots=A(r.lots);
+  $('exOut').innerHTML=`<div class="card"><h3>Что нашёл помощник</h3>${lots.map(l=>`<p><b>${esc(LOTNAME[l.lot]||l.lot)}:</b> ${esc(l.summary)}</p>`).join('')}
+   ${sig.map(s=>`<div class="alarm" style="margin-top:10px;${s.level==='red'?'border-color:var(--red)':''}"><b>${esc(LOTNAME[s.lot]||s.lot)}: ${esc(s.text)}</b><br>Что сделать: ${esc(s.action)}</div>`).join('')||'<p>Рисков не найдено.</p>'}</div>
+   ${up.length?`<div class="card"><h3>Предлагает обновить список дел</h3><ul class="list">${up.map(u=>`<li><span><b>${esc(u.stage)}</b> · ${esc(LOTNAME[u.lot]||u.lot)} · ${esc(u.fact?'сделано '+fmt(u.fact):when(u.plan))}${u.next?' · '+esc(u.next):''}</span></li>`).join('')}</ul><p class="hint">Проверьте даты: помощник может ошибиться.</p><button class="pri" id="apply">Да, обновить список дел</button></div>`:''}`;
+  const ap=$('apply');if(ap)ap.addEventListener('click',()=>{for(const u of up){const v={lot:String(u.lot||''),stage:String(u.stage||''),plan:isDate(u.plan)?u.plan:'',fact:isDate(u.fact)?u.fact:'',owner:String(u.owner||''),proof:String(u.proof||''),next:String(u.next||'')};const ex=rows.find(x=>x.lot===v.lot&&x.stage===v.stage);if(ex){for(const k in v)if(v[k])ex[k]=v[k]}else rows.push(v)}save();render();toast('Список дел обновлён');location.hash='todo'});
 }
 
-const money=n=>Math.round(n).toLocaleString('ru-RU')+' USD';
-const calc=()=>{const t=+$('lT').value||0,p=+$('lP').value||0,c=+$('lC').value||0,x=+$('lX').value||0;const v=Math.max(0,t*(p-c))+x;$('lR').textContent=money(v);store.set('sp-loss',{t,p,x})};
+/* убытки */
+const calc=()=>{const t=+$('lT').value||0,p=+$('lP').value||0,c=+$('lC').value||0,x=+$('lX').value||0;$('lR').textContent=Math.round(Math.max(0,t*(p-c))+x).toLocaleString('ru-RU')+' $';store.set('sp-loss',{t,p,x})};
 const ls=store.get('sp-loss');if(ls){$('lT').value=ls.t;$('lP').value=ls.p;$('lX').value=ls.x}
 ['lT','lP','lC','lX'].forEach(id=>$(id).addEventListener('input',calc));calc();
-
-const Q=['Что нужно решить до конца дня 05.12?','Почему первая машина уехала без груза?','Что изменить в следующем заказе, чтобы не повторилось?','Какие риски по 261935 до погрузки 08.12?'];
-$('chips').innerHTML=Q.map(q=>`<button type="button">${esc(q)}</button>`).join('');
-$('chips').addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$('qIn').value=e.target.textContent;$('askBtn').click()}});
-$('askBtn').addEventListener('click',e=>busy(e.currentTarget,$('askState'),async()=>{const q=$('qIn').value.trim();if(!q)throw new Error('Напишите вопрос');$('askOut').textContent='';const j=await api({mode:'ask',question:q,registry:rows,timeline});$('askOut').textContent=j.answer}));
 
 if(code)login();
 }

@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0e10">
+<title>Демо: рейсы металла и завод ЖБИ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Демо двух модулей: «Рейс металла на одном экране» и «Колонны и балки на заводе ЖБИ».
+   Данные вымышленные, время в демо сдвигается кнопками, чтобы было видно, как появляются тревоги. */
+:root{--fs:19px;color-scheme:light dark;--bg:light-dark(#f2f4f6,#111315);--panel:light-dark(#fff,#1c1f22);--ink:light-dark(#0c0e10,#f4f6f8);--mute:light-dark(#4a535c,#aab3bb);--line:light-dark(#dde2e7,#30363c);--red:light-dark(#c4140b,#ff5a4f);--amb:light-dark(#8a5200,#ffb547);--ok:light-dark(#156337,#5fd393);--off:light-dark(#5b6670,#8a959f)}
+*{box-sizing:border-box;min-width:0}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.6rem,4.5vw,2.1rem)}
+h2{font-size:1.3rem}
+h3{font-size:1.08rem}
+p{margin:0}
+a{color:inherit}
+.mute{color:var(--mute)}
+.small{font-size:.88rem}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 6px;max-width:760px;margin:0 auto}
+header .size{display:flex;gap:6px}
+header .size button{min-height:44px;min-width:48px;padding:0 8px;font-size:.95rem;border-width:1.5px;width:auto}
+.demo{font-weight:700;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--amb)}
+.clock{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line)}
+.clock .in{max-width:760px;margin:0 auto;padding:8px max(4vw,16px) 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clock .now{flex:1 1 100%;font-weight:700;font-size:1.05rem}
+.clock button{flex:1;width:auto;min-height:44px;font-size:.95rem;padding:0 10px;border-width:1.5px}
+main{max-width:760px;margin:0 auto;padding:14px max(4vw,16px) 0}
+section[data-view]{display:grid;gap:14px}
+section[data-view][hidden]{display:none}
+.card{background:var(--panel);border-radius:16px;padding:18px;border:1px solid var(--line);display:grid;gap:10px}
+a.card{text-decoration:none}
+button{font:600 1.05rem Inter,sans-serif;min-height:56px;padding:0 18px;border-radius:14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%}
+button.pri{background:var(--ink);color:var(--panel)}
+button.wa{background:#1a7f43;border-color:#1a7f43;color:#fff}
+button.sm{min-height:44px;font-size:.95rem;width:auto;padding:0 14px}
+input,select{font:1.05rem Inter,sans-serif;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink);width:100%;min-height:52px}
+:focus-visible{outline:4px solid var(--red);outline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.tag{flex:none;display:inline-block;font-weight:700;font-size:.82rem;padding:2px 10px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor;line-height:1.5}
+.t-red{color:var(--red)}.t-amb{color:var(--amb)}.t-ok{color:var(--ok)}.t-off{color:var(--off)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(1.6rem,6vw,2rem)/1.1 "Inter Tight",sans-serif}
+.kpi span{color:var(--mute);font-size:.88rem;line-height:1.3;display:block}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}
+.facts dt{color:var(--mute)}
+.facts dd{margin:0;font-weight:600}
+.route{position:relative;height:46px;margin:4px 14px 0}
+.route .ln,.route .dn{position:absolute;left:0;top:20px;height:6px;border-radius:3px}
+.route .ln{right:0;background:var(--line)}
+.route .dn{background:var(--ink)}
+.route .cp{position:absolute;top:17px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--ink);transform:translateX(-50%)}
+.route .tr{position:absolute;top:3px;width:40px;height:40px;border-radius:50%;background:var(--ink);display:grid;place-items:center;transform:translateX(-50%)}
+.route .tr.red{background:var(--red)}.route .tr.amb{background:var(--amb)}
+.route .tr svg{width:22px;height:22px;stroke:var(--panel);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:.9rem;color:var(--mute)}
+.mini{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.mini i{display:block;height:100%;background:var(--ink)}
+.next{border-left:7px solid var(--ok)}
+.next.red{border-left-color:var(--red)}.next.amb{border-left-color:var(--amb)}
+.next .what{font:700 1.25rem/1.3 "Inter Tight",sans-serif}
+.doc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border:0;border-top:1px solid var(--line);border-radius:0;min-height:60px;text-align:left;font-weight:400;justify-content:stretch}
+.doc:first-of-type{border-top:0}
+.mark{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:1.1rem}
+.mark.ok{background:var(--ok);color:var(--panel)}
+.mark.no{border:2.5px solid var(--red);color:var(--red)}
+.mark.part{border:2.5px solid var(--amb);color:var(--amb)}
+.mark.wait{border:2.5px solid var(--off);color:var(--off)}
+.wt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wt div{display:grid;gap:2px}
+.wt b{font:700 1.25rem/1.2 "Inter Tight",sans-serif}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:6.6em 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:.95rem}
+.log li:first-child{border-top:0}
+.log .k{font-size:.78rem;font-weight:700;color:var(--ok)}
+.log .k.alert{color:var(--red)}
+.items{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.items li{padding:12px 0 12px 16px;border-left:6px solid var(--amb);display:grid;gap:4px}
+.items li.red{border-color:var(--red)}
+.items li.ok{border-color:var(--ok)}
+.items li.off{border-color:var(--line)}
+.items b{font-size:1.05rem;line-height:1.35}
+.al{display:grid;gap:8px}
+.al .row2{display:flex;gap:8px;flex-wrap:wrap}
+.al .row2 button{flex:1;width:auto;min-height:48px;font-size:.95rem}
+.pour{display:grid;grid-template-columns:5.6em 1fr auto;gap:4px 12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.pour:first-of-type{border-top:0}
+.pour .why{grid-column:2/-1;font-size:.9rem;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;align-items:end;height:130px;margin-top:6px}
+.week div{display:grid;gap:4px;align-items:end;height:100%;grid-template-rows:1fr auto}
+.week .cols{display:flex;gap:3px;align-items:flex-end;height:100%}
+.week .cols i{flex:1;border-radius:4px 4px 0 0;min-height:2px}
+.week .p{background:var(--line)}
+.week .f{background:var(--ink)}
+.week .f.lo{background:var(--amb)}
+.week span{font-size:.8rem;text-align:center;color:var(--mute);line-height:1.2}
+.week span.cur{color:var(--ink);font-weight:700}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.frow{display:grid;grid-template-columns:3em 1fr;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);align-items:center}
+.frow:first-of-type{border-top:0}
+.frow .nm{font-weight:700;font-family:"Inter Tight",sans-serif;font-size:1.1rem}
+.bar{position:relative;height:18px;border-radius:5px;background:color-mix(in srgb,var(--ok) 22%,transparent);grid-column:2;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0}
+.busy{background:var(--ink)}
+.plan{background:repeating-linear-gradient(45deg,var(--off) 0 3px,transparent 3px 7px);box-shadow:inset 0 0 0 1.5px var(--off)}
+.clean{background:var(--off)}
+.rep{background:var(--red)}
+.wait{background:var(--amb)}
+.free{background:color-mix(in srgb,var(--ok) 22%,transparent)}
+.scale{display:flex;justify-content:space-between;font-size:.75rem;color:var(--mute);margin-left:calc(3em + 12px)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 4px;border-top:1px solid var(--line);vertical-align:baseline}
+th{font-weight:600;color:var(--mute);font-size:.88rem;border-top:0}
+td.n,th.n{text-align:right;white-space:nowrap}
+.short{color:var(--red);font-weight:700}
+.res{font:700 clamp(1.8rem,7vw,2.4rem)/1.1 "Inter Tight",sans-serif}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--mute)}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+details>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"›";font-size:1.4rem;display:inline-block;width:1em;transition:transform .15s}
+details[open]>summary::before{transform:rotate(90deg)}
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:600;text-decoration:none;min-height:44px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:grid;place-items:center;gap:2px;min-height:68px;color:var(--mute);text-decoration:none;font-weight:600;font-size:.88rem}
+.tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs a[aria-current=page]{color:var(--ink)}
+.tabs a[aria-current=page] svg{stroke-width:2.6}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:.75rem;padding:0 6px;margin-left:2px}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;font-weight:600;max-width:92vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast,details>summary::before{transition:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div><div class="demo">Демо · данные вымышленные</div><b>Металл и ЖБИ</b></div>
+  <div class="size" aria-label="Размер текста"><button id="aMinus" aria-label="Текст мельче">А−</button><button id="aPlus" aria-label="Текст крупнее">А+</button></div>
+</header>
+<div class="clock"><div class="in">
+  <span class="now" id="now" aria-live="polite"></span>
+  <button id="h1">+1 ч</button><button id="h3">+3 ч</button><button id="d1">+1 день</button><button id="h0" aria-label="Вернуть время в начало">Сначала</button>
+</div></div>
+
+<main>
+<section data-view="trips">
+  <h1>Рейсы металла</h1>
+  <p class="mute">Нажмите на рейс: всё по нему на одном экране.</p>
+  <div id="tripList" style="display:grid;gap:12px"></div>
+</section>
+
+<section data-view="trip" hidden id="tripView"></section>
+
+<section data-view="plant" hidden>
+  <div><h1>Завод ЖБИ «Евро-Плита»</h1><p class="mute">Колонны и балки · дневная смена 08:00–20:00</p></div>
+  <div class="kpi" id="pKpi"></div>
+  <div class="card"><div class="hd"><h2>Заливка сегодня</h2><span class="mute small" id="pDay"></span></div><div id="pPours"></div>
+    <details><summary>План и факт за неделю</summary><div class="week" id="pWeek"></div>
+      <div class="legend" style="margin-top:8px"><span><i class="p" style="background:var(--line)"></i>план, шт</span><span><i style="background:var(--ink)"></i>факт, шт</span></div></details>
+  </div>
+  <div class="card"><h2>Формы: заняты и свободны</h2><p class="mute small">Полоса — ближайшие 24 часа, слева «сейчас».</p>
+    <div class="scale"><span>сейчас</span><span>+6 ч</span><span>+12 ч</span><span>+18 ч</span><span>+24 ч</span></div>
+    <div id="pForms"></div>
+    <div class="legend"><span><i class="busy"></i>бетон набирает прочность</span><span><i class="clean"></i>распалубка, чистка</span><span><i class="plan"></i>заливка по плану</span><span><i class="wait"></i>ждёт заливки</span><span><i class="rep"></i>ремонт</span><span><i class="free"></i>свободна</span></div>
+  </div>
+  <div class="card"><h2>Хватает ли людей</h2><div id="pStaff"></div></div>
+  <div class="card"><h2>Хватает ли закладных</h2><p class="mute small">Остаток сейчас и расход по плану заливок на 2 дня вперёд.</p><div id="pEmb"></div></div>
+  <div class="card"><h2>Где задержка</h2><ul class="items" id="pDelays"></ul></div>
+  <div class="card"><h2>Готово к отгрузке</h2><div id="pShip"></div></div>
+</section>
+
+<section data-view="alerts" hidden>
+  <h1>Тревоги</h1>
+  <p class="mute">Система сама находит срыв срока, нехватку документа, людей или деталей и называет, кто отвечает.</p>
+  <div id="alList" style="display:grid;gap:12px"></div>
+  <details class="card" id="ackBox"><summary>Взяты в работу</summary><div id="ackList" style="display:grid;gap:10px"></div></details>
+</section>
+
+<section data-view="pilot" hidden>
+  <h1>Пилот: что считаем</h1>
+  <div class="card">
+    <h2>Рейс: звонки и сверки</h2>
+    <select id="plTrip" aria-label="Какой рейс"></select>
+    <p class="mute small">«Было» — замерить вручную за 2 недели до запуска. «Стало» система считает по журналу рейса.</p>
+    <div class="two">
+      <label>Звонков за рейс сейчас<input id="bCalls" type="number" min="0" inputmode="numeric"></label>
+      <label>Минут на один звонок<input id="bCallMin" type="number" min="0" inputmode="numeric"></label>
+      <label>Ручных сверок за рейс (вес, документы)<input id="bChecks" type="number" min="0" inputmode="numeric"></label>
+      <label>Минут на одну сверку<input id="bCheckMin" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <div id="plTripOut" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Завод: звонки мастеру и сверка плана</h2>
+    <div class="two">
+      <label>Звонков и обходов в день сейчас<input id="bPCalls" type="number" min="0" inputmode="numeric"></label>
+      <label>Минут на один<input id="bPCallMin" type="number" min="0" inputmode="numeric"></label>
+      <label>Сверок плана в таблице в день<input id="bPChecks" type="number" min="0" inputmode="numeric"></label>
+      <label>Минут на одну сверку<input id="bPCheckMin" type="number" min="0" inputmode="numeric"></label>
+    </div>
+    <div id="plPlantOut" style="display:grid;gap:10px"></div>
+  </div>
+  <div class="card">
+    <h2>Что подключаем</h2>
+    <ul class="items">
+      <li class="off"><b>GPS-трекер машины</b><span class="mute">Wialon, Omnicomm или трекер перевозчика. Точка каждые 5–10 минут, стоянки, скорость.</span></li>
+      <li class="off"><b>Весы при погрузке и разгрузке</b><span class="mute">Весовой терминал отдаёт взвешивания файлом или по сети. Система сама сравнивает вес.</span></li>
+      <li class="off"><b>Документы</b><span class="mute">СНТ и ЭСФ — статус из ИС ЭСФ по номеру. ТТН и сертификаты — фото или PDF в карточку рейса.</span></li>
+      <li class="off"><b>Завод</b><span class="mute">Мастер отмечает заливку одной кнопкой на телефоне. Люди — из табеля, закладные — из склада (1С).</span></li>
+      <li class="off"><b>Оповещения</b><span class="mute">Тревога уходит ответственному в WhatsApp: что сделать и до какого срока.</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Как проверим</h2>
+    <ol class="steps">
+      <li>Берём один реальный рейс металла. Замеряем звонки и сверки «как сейчас».</li>
+      <li>Подключаем GPS и весы этого рейса, документы вносим в карточку.</li>
+      <li>Ведём рейс только через экран. Считаем, сколько звонков и сверок ушло.</li>
+      <li>Завод: две недели колонны и балки. Мастер отмечает заливки, считаем срывы и простои форм.</li>
+      <li>Если цифры хорошие — оформляем как продукт для других перевозчиков и заводов ЖБИ.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<nav class="tabs" aria-label="Разделы">
+  <a href="#trips"><svg viewBox="0 0 24 24"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7z"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg><span>Рейсы</span></a>
+  <a href="#plant"><svg viewBox="0 0 24 24"><path d="M3 21V10l5 3V10l5 3V10l5 3V4h3v17z"/></svg><span>Завод</span></a>
+  <a href="#alerts"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><span>Тревоги <span class="badge" id="badge" hidden></span></span></a>
+  <a href="#pilot"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Пилот</span></a>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const toast=m=>{const el=$('toast');el.textContent=m;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2200)};
+const wa=txt=>{location.href='https://wa.me/?text='+encodeURIComponent(txt)};
+
+/* ---------- время ---------- */
+const MIN=6e4,HR=36e5,DAY=864e5;
+const D=s=>{if(s==null)return null;const[m,d,h,mi]=s.match(/\d+/g).map(Number);return new Date(2026,m-1,d,h||0,mi||0).getTime()};
+const START=D('12-08 08:00'),END=D('12-14 20:00');
+let now=Math.min(END,Math.max(START,store.get('dm-now')||START));
+const MON=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD=['вс','пн','вт','ср','чт','пт','сб'];
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())};
+const sod=t=>new Date(t).setHours(0,0,0,0);
+const ft=t=>{if(t==null)return'—';const dd=Math.round((sod(t)-sod(now))/DAY),d=new Date(t);return(dd===0?'сегодня':dd===1?'завтра':dd===-1?'вчера':d.getDate()+' '+MON[d.getMonth()])+' '+hm(t)};
+const dur=ms=>{const m=Math.round(Math.abs(ms)/MIN),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mm=m%60;return d?`${d} дн ${h} ч`:h?(mm&&h<4?`${h} ч ${mm} мин`:`${h} ч`):`${mm} мин`};
+const kg=n=>Math.round(n).toLocaleString('ru-RU')+' кг';
+const pl=(n,a,b,c)=>{const m=n%10,h=n%100;return n+' '+(m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c)};
+const tg=(c,t)=>`<span class="tag t-${c}">${esc(t)}</span>`;
+const LV={red:0,amb:1,ok:2,off:3};
+
+/* ---------- данные: рейсы металла ---------- */
+const TOL=0.3; // допуск по весу, %
+const TRIPS=[
+ {id:'М-0412',cargo:'Лист S355NL, 29 листов',kg:28210,from:'Хоргос, СВХ',to:'Актау, склад «Евро-Плита»',km:3250,
+  truck:'Volvo FH · 512 AKB 12',driver:'Ерлан К.',carrier:'Перевозчик (КЗ)',
+  load:{plan:'12-06 10:00',fact:'12-06 14:30'},due:'12-11 12:00',
+  cps:[[0,'Хоргос'],[340,'Алматы'],[1030,'Шымкент'],[1490,'Кызылорда'],[2800,'Бейнеу'],[3250,'Актау']],
+  track:[['12-06 16:00',0],['12-06 21:00',275],['12-07 07:00',275],['12-07 21:00',1045],['12-08 07:00',1045],['12-08 15:00',1490],['12-09 11:00',1490],['12-09 21:00',2040],['12-10 07:00',2040],['12-10 21:00',2810],['12-11 07:00',2810],['12-11 15:00',3250]],
+  wl:[28210,'12-06 14:20','Весы СВХ Хоргос'],wu:[28180,'12-11 16:30','Весы «Евро-Плита»'],
+  docs:[{k:'ТТН',auto:1,have:[[1,'12-06 14:40']],owner:'Поставщик'},{k:'СНТ',auto:1,have:[[1,'12-06 15:10']],owner:'Поставщик'},{k:'Сертификаты',n:29,have:[[29,'12-06 12:00']],owner:'Поставщик'},{k:'ЭСФ',have:[[1,'12-12 11:00']],due:'12-14 18:00',owner:'Бухгалтерия поставщика'}]},
+ {id:'М-0409',cargo:'Арматура А500С Ø12 и Ø16',kg:24500,from:'Темиртау, завод',to:'Актау, «Евро-Плита»',km:2840,
+  truck:'Shacman X3000 · 731 KTA 09',driver:'Нурлан С.',carrier:'Перевозчик (КЗ)',
+  load:{plan:'12-04 14:00',fact:'12-04 15:00'},due:'12-08 18:00',
+  cps:[[0,'Темиртау'],[520,'Жезказган'],[1080,'Кызылорда'],[2390,'Бейнеу'],[2840,'Актау']],
+  track:[['12-04 17:00',0],['12-04 21:00',220],['12-05 07:00',220],['12-05 21:00',990],['12-06 07:00',990],['12-06 21:00',1760],['12-07 07:00',1760],['12-07 21:00',2530],['12-08 07:00',2530],['12-08 13:00',2840]],
+  wl:[24500,'12-04 14:50','Весы завода, Темиртау'],wu:[24330,'12-08 14:30','Весы «Евро-Плита»'],
+  docs:[{k:'ТТН',auto:1,have:[[1,'12-04 15:20']],owner:'Поставщик'},{k:'СНТ',auto:1,have:[[1,'12-04 15:40']],owner:'Поставщик'},{k:'Сертификаты',n:2,have:[[2,'12-04 14:00']],owner:'Поставщик'},{k:'ЭСФ',have:[],due:'12-10 18:00',owner:'Бухгалтерия поставщика'}]},
+ {id:'М-0415',cargo:'Швеллер 16П и лист 10 мм С255',kg:21860,from:'Хоргос, СВХ',to:'Актау, склад «Евро-Плита»',km:3250,
+  truck:'MAN TGX · 845 BDA 02',driver:'Асхат Ж.',carrier:'Перевозчик (КЗ)',
+  load:{plan:'12-09 10:00',fact:'12-09 11:00'},due:'12-14 18:00',
+  cps:[[0,'Хоргос'],[340,'Алматы'],[1030,'Шымкент'],[1490,'Кызылорда'],[2800,'Бейнеу'],[3250,'Актау']],
+  track:[['12-09 13:00',0],['12-09 21:00',440],['12-10 07:00',440],['12-10 21:00',1210],['12-11 07:00',1210],['12-11 21:00',1980],['12-12 07:00',1980],['12-12 21:00',2750],['12-13 07:00',2750],['12-13 16:00',3250]],
+  wl:[21860,'12-09 10:50','Весы СВХ Хоргос'],wu:[21850,'12-13 17:30','Весы «Евро-Плита»'],
+  docs:[{k:'ТТН',auto:1,have:[[1,'12-09 12:40']],owner:'Поставщик'},{k:'СНТ',auto:1,have:[[1,'12-09 12:50']],owner:'Поставщик'},{k:'Сертификаты',n:5,have:[[3,'12-07 10:00'],[2,'12-08 17:00']],owner:'Поставщик'},{k:'ЭСФ',have:[],due:'12-24 18:00',owner:'Бухгалтерия поставщика'}]}
+];
+for(const t of TRIPS){t.load.plan=D(t.load.plan);t.load.fact=D(t.load.fact);t.due=D(t.due);t.tp=t.track.map(([s,k])=>[D(s),k]);t.wl[1]=D(t.wl[1]);t.wu[1]=D(t.wu[1]);
+  for(const d of t.docs){d.n=d.n||1;d.have=d.have.map(([n,s])=>[n,D(s)]);d.due=d.due?D(d.due):null}}
+
+let docOv=store.get('dm-docs')||{}; // ручные отметки «документ получен»
+const got=(tr,d,t)=>docOv[tr.id+'|'+d.k]?d.n:Math.min(d.n,d.have.reduce((s,[n,tm])=>s+(tm<=t?n:0),0));
+const depart=tr=>tr.tp[0][0],arrive=tr=>tr.tp.at(-1)[0];
+const docDue=(tr,d)=>d.due||depart(tr);
+
+function phase(tr,t){if(!tr.load.fact||t<tr.load.fact)return'wait';if(t<depart(tr))return'loaded';if(t<arrive(tr))return'go';if(t<tr.wu[1])return'arr';return'done'}
+const PH={wait:'Ждёт погрузки',loaded:'Погружен, оформляет выезд',go:'В пути',arr:'Прибыл, ждёт разгрузки',done:'Разгружен'};
+
+function pos(tr,t){
+  const P=tr.tp;if(t<=P[0][0])return{km:0,stop:false};
+  if(t>=P.at(-1)[0])return{km:P.at(-1)[1],stop:false,arrived:true};
+  for(let i=0;i<P.length-1;i++)if(t<P[i+1][0]){const a=P[i],b=P[i+1];const km=a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]);
+    if(b[1]>a[1])return{km,stop:false,speed:Math.round((b[1]-a[1])/((b[0]-a[0])/HR))};
+    let j=i;while(j>0&&P[j-1][1]===a[1])j--;return{km,stop:true,stopFrom:P[j][0]}}
+}
+function where(tr,km){const c=tr.cps;if(km<=0)return c[0][1];if(km>=tr.km)return c.at(-1)[1];for(let i=0;i<c.length-1;i++){if(Math.abs(km-c[i][0])<15)return'рядом: '+c[i][1];if(km<c[i+1][0])return c[i][1]+' → '+c[i+1][1]}return c.at(-1)[1]}
+// расчёт прибытия: едет 07:00–21:00 со средней 55 км/ч, ночью стоит
+function eta(tr,t){
+  const ph=phase(tr,t);if(ph==='arr'||ph==='done')return arrive(tr);
+  let rem=tr.km-(ph==='go'?pos(tr,t).km:0),x=ph==='go'?t:Math.max(t,(tr.load.fact||tr.load.plan)+2*HR);
+  for(let g=0;g<30&&rem>0;g++){const d0=sod(x),a=d0+7*HR,b=d0+21*HR;if(x<a)x=a;if(x>=b){x=d0+DAY+7*HR;continue}const can=(b-x)/HR*55;if(can>=rem){x+=rem/55*HR;rem=0}else{rem-=can;x=d0+DAY+7*HR}}
+  return x;
+}
+function passTime(tr,k){const P=tr.tp;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(a[1]<k&&k<=b[1])return a[0]+(k-a[1])/(b[1]-a[1])*(b[0]-a[0])}return null}
+
+function tripAlerts(tr,t){
+  const out=[],ph=phase(tr,t),A=(key,lvl,title,act,owner,due)=>out.push({key,lvl,mod:'Металл',ref:tr.id,href:'#trip/'+TRIPS.indexOf(tr),title,act,owner,due});
+  if(ph==='wait'&&t>tr.load.plan+HR)A('load','amb',`Погрузка опаздывает на ${dur(t-tr.load.plan)}`,'Узнать у склада причину и новое время погрузки','Логист',t+HR);
+  for(const d of tr.docs){const g=got(tr,d,t);if(g>=d.n)continue;const due=docDue(tr,d);
+    const from=d.auto?(tr.load.fact&&t>=tr.load.fact?tr.load.fact+HR:Infinity):due-36*HR;if(t<from)continue;
+    const miss=d.n>1?`не хватает ${d.n-g} из ${d.n}`:'нет';
+    A('doc-'+d.k,t>due?'red':'amb',`${d.k}: ${miss}`,`Прислать ${d.k==='Сертификаты'?'сертификаты':d.k}${d.due?'':' до выезда'}`,d.owner,due)}
+  if(ph==='go'){const p=pos(tr,t);if(p.stop){const h=new Date(p.stopFrom).getHours(),len=t-p.stopFrom;
+    if(h>=7&&h<20&&len>3*HR)A('stop',len>8*HR?'red':'amb',`Стоит ${dur(len)}: ${where(tr,p.km)}`,'Позвонить водителю: почему стоит и когда поедет','Логист',t+HR)}}
+  if(ph==='wait'||ph==='loaded'||ph==='go'){const e=eta(tr,t);
+    if(e>tr.due)A('late','red',`Опоздает примерно на ${dur(e-tr.due)}`,'Предупредить склад и получателя, согласовать новое время','Логист',t+2*HR);
+    else if(tr.due-e<4*HR)A('late','amb',`Запас по сроку всего ${dur(tr.due-e)}`,'Следить за машиной, предупредить склад','Логист',tr.due)}
+  if(ph==='done'){const dk=tr.wu[0]-tr.wl[0],pc=Math.abs(dk)/tr.wl[0]*100;
+    if(pc>TOL)A('weight','red',`Недостача ${kg(-dk)} (${pc.toFixed(2).replace('.',',')} %)`,'Акт расхождения при разгрузке, претензия поставщику или перевозчику','Кладовщик и снабженец',tr.wu[1]+DAY)}
+  return out.sort((a,b)=>LV[a.lvl]-LV[b.lvl]);
+}
+function nextStep(tr,t){
+  const al=tripAlerts(tr,t);if(al.length){const a=al[0];return{text:a.act,owner:a.owner,due:a.due,lvl:a.lvl}}
+  const ph=phase(tr,t);
+  if(ph==='wait')return{text:'Погрузить и взвесить',owner:'Склад отправителя',due:tr.load.plan,lvl:'ok'};
+  if(ph==='loaded')return{text:'Выехать, как только готовы документы',owner:'Водитель',due:depart(tr),lvl:'ok'};
+  if(ph==='go')return{text:'Подготовить разгрузку и весы к приезду',owner:'Кладовщик',due:eta(tr,t),lvl:'ok'};
+  if(ph==='arr')return{text:'Взвесить и разгрузить',owner:'Кладовщик',due:arrive(tr)+2*HR,lvl:'ok'};
+  const e=tr.docs.find(d=>got(tr,d,t)<d.n);if(e)return{text:`Получить ${e.k}`,owner:e.owner,due:docDue(tr,e),lvl:'ok'};
+  return{text:'Закрыть рейс',owner:'Логист',due:null,lvl:'ok'};
+}
+function tripLvl(tr,t){const a=tripAlerts(tr,t);return a.length?a[0].lvl:'ok'}
+// история тревог: прогон по часам, первая поява каждой тревоги
+function history(fn,from,to){const seen={},out=[];for(let x=from;x<=to;x+=HR){for(const a of fn(x)){const k=a.key+'|'+a.lvl;if(!seen[k]){seen[k]=1;out.push({...a,time:x})}}}return out}
+const tripHist=(tr,t)=>history(x=>tripAlerts(tr,x),sod(START),t);
+function tripLog(tr,t){
+  const ev=[],E=(time,text,kind)=>{if(time!=null&&time<=t)ev.push({time,text,kind})};
+  E(tr.wl[1],`Весы при погрузке: ${kg(tr.wl[0])}`,'весы');
+  for(const d of tr.docs)for(const[n,tm]of d.have)E(tm,d.n>1?`${d.k}: получено ${n} шт`:`${d.k} получена`,'документ');
+  E(tr.load.fact,'Погрузка закончена','склад');
+  E(depart(tr),'Выехал: '+tr.cps[0][1],'GPS');
+  for(const[k,n]of tr.cps.slice(1,-1))E(passTime(tr,k),'Проехал '+n,'GPS');
+  E(arrive(tr),'Прибыл: '+tr.cps.at(-1)[1],'GPS');
+  E(tr.wu[1],`Весы при разгрузке: ${kg(tr.wu[0])}`,'весы');
+  for(const a of tripHist(tr,t))ev.push({time:a.time,text:a.title,kind:'тревога',alert:1});
+  return ev.sort((a,b)=>b.time-a.time);
+}
+
+/* ---------- данные: завод ЖБИ ---------- */
+const PROD={'К-1':{n:'Колонна К-1',sz:'400×400, 4,2 м',cure:14,emb:{'МН-1':4,'П-1':2}},'К-2':{n:'Колонна К-2',sz:'400×400, 7,2 м',cure:14,emb:{'МН-1':6,'П-1':2}},
+ 'Б-1':{n:'Балка Б-1',sz:'300×600, 6 м',cure:16,emb:{'МН-2':2,'П-1':2}},'Б-2':{n:'Ригель Б-2',sz:'400×450, 5,6 м',cure:16,emb:{'МН-2':4,'П-1':2}}};
+const FORMS=[['Ф-1','колонна до 4,5 м'],['Ф-2','колонна до 4,5 м'],['Ф-3','колонна до 7,5 м'],['Ф-4','колонна до 4,5 м'],['Ф-5','колонна до 7,5 м'],['Ф-6','колонна до 7,5 м'],['Ф-7','балка, ригель'],['Ф-8','балка, ригель'],['Ф-9','балка, ригель'],['Ф-10','балка, ригель']];
+const REPAIR=[{f:'Ф-6',from:D('12-07 14:00'),to:D('12-09 12:00'),why:'ремонт борта'}];
+const CLEAN=2*HR,OTK=2*HR;
+const PO=[
+ ['Ф-1','К-1','12-07 18:00','12-07 18:00'],['Ф-2','К-1','12-07 19:00','12-07 19:00'],['Ф-3','К-2','12-07 20:30','12-07 20:30'],['Ф-7','Б-1','12-07 17:00','12-07 17:00'],['Ф-8','Б-1','12-07 18:30','12-07 18:30'],
+ ['Ф-4','К-1','12-08 08:30','12-08 08:40'],
+ ['Ф-5','К-2','12-08 09:00','12-08 09:50','бетон с растворного узла пришёл на 50 минут позже'],
+ ['Ф-1','К-1','12-08 11:00','12-08 11:10'],
+ ['Ф-2','К-1','12-08 12:00','12-08 13:30','каркас не готов: не хватает арматурщика'],
+ ['Ф-7','Б-1','12-08 12:00','12-08 12:15'],
+ ['Ф-3','К-2','12-08 14:00','12-08 15:00','кран был занят на отгрузке'],
+ ['Ф-8','Б-2','12-08 14:00',null,'нет закладных МН-2: есть 2, нужно 4',1],
+ ['Ф-9','Б-1','12-08 16:00','12-08 16:10'],
+ ['Ф-4','К-1','12-09 08:00','12-09 08:10'],
+ ['Ф-1','К-1','12-09 09:00','12-09 09:00'],
+ ['Ф-7','Б-1','12-09 10:00','12-09 10:30','распалубка затянулась: не хватает формовщика'],
+ ['Ф-8','Б-2','12-09 11:00','12-09 12:00','ждали закладные МН-2 из цеха'],
+ ['Ф-5','К-2','12-09 12:00','12-09 12:20'],
+ ['Ф-10','Б-2','12-09 13:00','12-09 13:00'],
+ ['Ф-6','К-2','12-09 14:00',null,'нет закладных МН-1',1],
+ ['Ф-2','К-1','12-09 16:00',null,'нет закладных МН-1',1]
+].map(([f,prod,plan,fact,why,moved],i)=>({id:i,f,prod,plan:D(plan),fact:D(fact),why:why||'',moved:!!moved}));
+const WEEK=[['12-07',8,7],['12-08'],['12-09'],['12-10',8],['12-11',8],['12-12',6]];
+const STAFF={'12-8':[['Арматурщики',4,3],['Бетонщики',3,3],['Формовщики',3,3],['Крановщик',1,1],['Контроль качества',1,1]],
+ '12-9':[['Арматурщики',4,4],['Бетонщики',3,3],['Формовщики',3,2],['Крановщик',1,1],['Контроль качества',1,1]]};
+const STAFF_OK=[['Арматурщики',4,4],['Бетонщики',3,3],['Формовщики',3,3],['Крановщик',1,1],['Контроль качества',1,1]];
+const staff=t=>{const d=new Date(t);return STAFF[(d.getMonth()+1)+'-'+d.getDate()]||STAFF_OK};
+const EMB0={'МН-1':40,'МН-2':4,'П-1':60},EMB_T0=D('12-08 00:00');
+const EMB_NAME={'МН-1':'МН-1, пластина колонны','МН-2':'МН-2, пластина балки','П-1':'П-1, монтажная петля'};
+const INCOME=[{e:'МН-2',n:40,t:D('12-09 10:00')},{e:'МН-1',n:24,t:D('12-10 08:00')}];
+const INIT={'К-1':6,'К-2':0,'Б-1':4,'Б-2':2};
+const ORDERS=[{id:'З-118',obj:'Жилой дом, 17 мкр',prod:'К-1',qty:11,ship:D('12-09 09:00')},{id:'З-121',obj:'Склад у порта',prod:'Б-1',qty:8,ship:D('12-10 10:00')},{id:'З-124',obj:'Торговый центр, 32 мкр',prod:'К-2',qty:4,ship:D('12-11 10:00')}];
+
+const poured=(p,t)=>p.fact!=null&&p.fact<=t;
+const pending=(p,t)=>!poured(p,t)&&!(p.moved&&p.plan<t);           // ещё может быть залита
+const rel=p=>p.fact+PROD[p.prod].cure*HR;
+
+function formState(f,t){
+  const r=REPAIR.find(r=>r.f===f&&t>=r.from&&t<r.to);if(r)return{s:'rep',lvl:'red',text:'Ремонт',sub:`${r.why}, до ${ft(r.to)}`};
+  const ps=PO.filter(p=>p.f===f);
+  for(const p of ps)if(poured(p,t)){const R=rel(p);if(t<R)return{s:'busy',lvl:'off',text:`${p.prod} набирает прочность`,sub:'освободится '+ft(R)};if(t<R+CLEAN)return{s:'clean',lvl:'off',text:'Распалубка и чистка',sub:'до '+ft(R+CLEAN)}}
+  const w=ps.find(p=>p.plan<=t&&pending(p,t));if(w)return{s:'wait',lvl:'amb',text:`Ждёт заливки с ${hm(w.plan)}`,sub:w.why||'причина не указана'};
+  const nx=ps.filter(p=>p.plan>t).sort((a,b)=>a.plan-b.plan)[0];
+  return{s:'free',lvl:'ok',text:'Свободна',sub:nx?`заливка ${nx.prod} ${ft(nx.plan)}`:'заливок в плане нет',next:nx};
+}
+function formSegs(f,t,W){
+  const segs=[],S=(a,b,c)=>{a=Math.max(a,t);b=Math.min(b,t+W);if(b>a)segs.push([a,b,c])};
+  for(const r of REPAIR)if(r.f===f)S(r.from,r.to,'rep');
+  for(const p of PO){if(p.f!==f)continue;
+    if(poured(p,t)){const R=rel(p);S(p.fact,R,'busy');S(R,R+CLEAN,'clean')}
+    else if(pending(p,t)){const s=Math.max(p.plan,t);if(p.plan<t)S(t,t+HR/2,'wait');S(s,s+PROD[p.prod].cure*HR,'plan')}}
+  return segs;
+}
+function embStock(e,t){let s=EMB0[e];for(const i of INCOME)if(i.e===e&&i.t<=t)s+=i.n;for(const p of PO)if(poured(p,t)&&p.fact>=EMB_T0)s-=PROD[p.prod].emb[e]||0;return s}
+function embPlan(t,H=48*HR){ // расход и первая нехватка по плану
+  const res={};for(const e in EMB0){let s=embStock(e,t),need=0,short=null;
+    const ev=[...INCOME.filter(i=>i.e===e&&i.t>t&&i.t<=t+H).map(i=>({t:i.t,add:i.n,i})),...PO.filter(p=>pending(p,t)&&p.plan<=t+H&&PROD[p.prod].emb[e]).map(p=>({t:Math.max(p.plan,t),use:PROD[p.prod].emb[e],p}))].sort((a,b)=>a.t-b.t||(a.add?-1:1));
+    for(const x of ev){if(x.add){s+=x.add;continue}need+=x.use;if(s<x.use&&!short){short={time:x.t,p:x.p,need:x.use,have:s,next:INCOME.find(i=>i.e===e&&i.t>x.t)}}if(s>=x.use)s-=x.use}
+    res[e]={now:embStock(e,t),need,short}}
+  return res;
+}
+function readyTimes(prod,t,proj){ // когда изделия станут готовы (после распалубки и ОТК)
+  const out=[];for(const p of PO){if(p.prod!==prod)continue;
+    if(poured(p,t))out.push(rel(p)+OTK);else if(proj&&pending(p,t))out.push(Math.max(p.plan,t)+PROD[p.prod].cure*HR+OTK)}
+  return out.sort((a,b)=>a-b);
+}
+const shippedBy=(prod,t)=>ORDERS.filter(o=>o.prod===prod&&o.ship<=t).reduce((s,o)=>s+o.qty,0);
+const stock=(prod,t)=>INIT[prod]+readyTimes(prod,t,false).filter(x=>x<=t).length-shippedBy(prod,t);
+const curing=(prod,t)=>readyTimes(prod,t,false).filter(x=>x>t).length;
+function orderState(o,t){
+  if(t>=o.ship)return{lvl:'off',word:'Отгружено',ready:o.qty};
+  const have=stock(o.prod,t);if(have>=o.qty)return{lvl:'ok',word:'Готово',ready:o.qty};
+  const fut=readyTimes(o.prod,t,true).filter(x=>x>t),idx=o.qty-have-1,when=fut[idx]??null;
+  if(when==null)return{lvl:'red',word:'Не успеваем',ready:have,when,miss:o.qty-have-fut.length};
+  if(when>o.ship)return{lvl:'red',word:'Не успеваем',ready:have,when};
+  if(o.ship-when<4*HR)return{lvl:'amb',word:'Впритык',ready:have,when};
+  return{lvl:'ok',word:'Успеваем',ready:have,when};
+}
+function plantAlerts(t){
+  const out=[],A=(key,lvl,title,act,owner,due)=>out.push({key,lvl,mod:'ЖБИ',ref:'Завод',href:'#plant',title,act,owner,due});
+  for(const p of PO){if(sod(p.plan)!==sod(t)||poured(p,t)||t<p.plan+30*MIN)continue;
+    if(p.moved)A('pour-'+p.id,'amb',`${p.f}: заливка ${p.prod} сорвалась`,`Причина: ${p.why}. Поставить заливку в план заново`,'Мастер смены',t+2*HR);
+    else A('pour-'+p.id,t>p.plan+90*MIN?'red':'amb',`${p.f}: заливка ${p.prod} опаздывает на ${dur(t-p.plan)}`,p.why?'Причина: '+p.why:'Выяснить причину у бригады','Мастер смены',t+HR)}
+  const ep=embPlan(t);for(const e in ep){const s=ep[e].short;if(!s||s.time-t>36*HR)continue;
+    A('emb-'+e,s.time-t<12*HR?'red':'amb',`${e}: не хватит на заливку ${s.p.f} ${ft(s.time)}`,`Нужно ${s.need}, будет ${s.have}. ${s.next?'Приход только '+ft(s.next.t)+'. ':''}Ускорить цех или перенести заливку`,'Снабжение и цех металлоконструкций',s.time-2*HR)}
+  [0,1].forEach(o=>{for(const[r,need,have]of staff(t+o*DAY))if(have<need)A(`staff-${sod(t+o*DAY)}-${r}`,o?'amb':'red',`${o?'Завтра':'Сегодня'} не хватает: ${r.toLowerCase()} ${have} из ${need}`,'Вызвать человека с другой смены или сдвинуть заливки','Начальник цеха',o?sod(t+DAY)+7*HR:t+HR)});
+  const h=new Date(t).getHours();
+  if(h>=8&&h<17)for(const[f]of FORMS){const st=formState(f,t);if(st.s==='free'&&(!st.next||st.next.plan>t+6*HR))A('idle-'+f+'-'+sod(t),'amb',`${f} свободна, заливок нет`,'Поставить в план изделие из ближайших заказов','Мастер смены',t+2*HR)}
+  for(const o of ORDERS){const s=orderState(o,t);if(s.lvl==='red'||s.lvl==='amb')A('ord-'+o.id,s.lvl,`Заказ ${o.id}: ${s.word.toLowerCase()} к отгрузке ${ft(o.ship)}`,s.when?`Будет ${o.qty} шт только ${ft(s.when)}. Предупредить заказчика или ускорить заливку`:'Не хватает изделий в плане. Добавить заливки','Мастер смены и менеджер заказа',o.ship-4*HR)}
+  return out.sort((a,b)=>LV[a.lvl]-LV[b.lvl]);
+}
+
+/* ---------- все тревоги ---------- */
+let ack=store.get('dm-ack')||{};
+const akey=a=>a.ref+'|'+a.key+'|'+a.lvl;
+const allAlerts=t=>[...TRIPS.flatMap(tr=>tripAlerts(tr,t)),...plantAlerts(t)].sort((a,b)=>LV[a.lvl]-LV[b.lvl]);
+const waAlert=a=>`*${a.mod} · ${a.ref}*\n${a.title}\nЧто сделать: ${a.act}\nКто: ${a.owner}\nСрок: ${ft(a.due)}`;
+
+/* ---------- экраны ---------- */
+const TRUCK='<svg viewBox="0 0 24 24"><path d="M2 7h11v9H2zM13 10h4l3 3v3h-7z"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>';
+const lvlWord=(l,ph)=>l==='red'?'Тревога':l==='amb'?'Внимание':ph==='done'?'Разгружен':'По плану';
+
+function renderTrips(){
+  $('tripList').innerHTML=TRIPS.map((tr,i)=>{const ph=phase(tr,now),p=pos(tr,now),l=tripLvl(tr,now),n=nextStep(tr,now);
+    return `<a class="card" href="#trip/${i}"><div class="hd"><h2>${esc(tr.id)} · ${esc(tr.cargo)}</h2>${tg(l==='ok'&&ph==='done'?'off':l,lvlWord(l,ph))}</div>
+      <span class="mute">${esc(tr.cps[0][1])} → ${esc(tr.cps.at(-1)[1])} · ${esc(PH[ph])}</span>
+      <div class="mini"><i style="width:${(p.km/tr.km*100).toFixed(1)}%"></i></div>
+      <span><b>Дальше:</b> ${esc(n.text)} — ${esc(n.owner)}${n.due?', до '+esc(ft(n.due)):''}</span></a>`}).join('');
+}
+function renderTrip(i){
+  const tr=TRIPS[i];if(!tr){location.hash='trips';return}
+  const t=now,ph=phase(tr,t),p=pos(tr,t),n=nextStep(tr,t),al=tripAlerts(tr,t),l=al.length?al[0].lvl:'ok',e=eta(tr,t),pc=p.km/tr.km*100;
+  let state=PH[ph];if(ph==='go')state=p.stop?`Стоит ${dur(t-p.stopFrom)}`:`Едет ~${p.speed} км/ч`;
+  const late=e-tr.due;
+  const docs=tr.docs.map(d=>{const g=got(tr,d,t),due=docDue(tr,d),full=g>=d.n;
+    const notYet=!full&&d.auto&&(!tr.load.fact||t<tr.load.fact);const cls=full?'ok':notYet?'wait':g>0?'part':'no';
+    const mk=full?'✓':notYet?'…':g>0?g:'✕';
+    const txt=full?(d.n>1?`${d.n} из ${d.n}`:'есть'):notYet?'оформят при погрузке':(d.n>1?`${g} из ${d.n}, нет ${d.n-g}`:'нет');
+    return `<button class="doc" data-doc="${esc(d.k)}" aria-label="${esc(d.k)}: ${esc(txt)}"><span class="mark ${cls}">${mk}</span><span><b>${esc(d.k)}</b><br><span class="mute small">${esc(txt)}${full?'':' · '+esc(d.owner)+', до '+esc(ft(due))}</span></span><span class="mute small">${full?'':'отметить'}</span></button>`}).join('');
+  const wd=t>=tr.wu[1]?tr.wu[0]-tr.wl[0]:null,wpc=wd!=null?Math.abs(wd)/tr.wl[0]*100:0;
+  const log=tripLog(tr,t);
+  $('tripView').innerHTML=`<a class="back" href="#trips">‹ Все рейсы</a>
+  <div class="hd"><h1>Рейс ${esc(tr.id)}</h1>${tg(l==='ok'&&ph==='done'?'off':l,lvlWord(l,ph))}</div>
+  <div class="card"><dl class="facts">
+    <dt>Груз</dt><dd>${esc(tr.cargo)}</dd><dt>Вес</dt><dd>${kg(tr.kg)}</dd>
+    <dt>Маршрут</dt><dd>${esc(tr.from)} → ${esc(tr.to)}, ≈${tr.km.toLocaleString('ru-RU')} км</dd>
+    <dt>Машина</dt><dd>${esc(tr.truck)}</dd><dt>Водитель</dt><dd>${esc(tr.driver)} · ${esc(tr.carrier)}</dd>
+    <dt>Погрузка</dt><dd>план ${esc(ft(tr.load.plan))}${tr.load.fact&&t>=tr.load.fact?', факт '+esc(ft(tr.load.fact)):''}</dd>
+    <dt>Срок прибытия</dt><dd>${esc(ft(tr.due))}</dd></dl></div>
+  <div class="card next ${n.lvl}"><span class="mute small">Следующий шаг</span><div class="what">${esc(n.text)}</div>
+    <span><b>${esc(n.owner)}</b>${n.due?' · до '+esc(ft(n.due)):''}</span>
+    <button class="wa" id="waNext">Написать ответственному в WhatsApp</button></div>
+  ${al.length?`<div class="card"><h2>Тревоги по рейсу</h2><ul class="items">${al.map(a=>`<li class="${a.lvl}"><b>${esc(a.title)}</b><span class="mute">${esc(a.act)} — ${esc(a.owner)}</span></li>`).join('')}</ul></div>`:''}
+  <div class="card"><div class="hd"><h2>Где машина</h2><span class="mute small">GPS · ${ph==='go'?'обновлено '+(Math.round(t/MIN)%7+2)+' мин назад':'на месте'}</span></div>
+    <div class="route" aria-hidden="true"><div class="ln"></div><div class="dn" style="width:${pc.toFixed(1)}%"></div>
+      ${tr.cps.map(([k])=>`<div class="cp" style="left:${(k/tr.km*100).toFixed(1)}%"></div>`).join('')}
+      <div class="tr ${l==='ok'?'':l}" style="left:${pc.toFixed(1)}%">${TRUCK}</div></div>
+    <div class="ends"><span>${esc(tr.cps[0][1])}</span><span>${esc(tr.cps.at(-1)[1])}</span></div>
+    <p><b>${esc(state)}</b> · ${esc(where(tr,p.km))} · ${Math.round(p.km).toLocaleString('ru-RU')} из ${tr.km.toLocaleString('ru-RU')} км</p>
+    <p>${ph==='arr'||ph==='done'?`Прибыл ${esc(ft(arrive(tr)))}${arrive(tr)>tr.due?` · <span class="t-red"><b>позже срока на ${esc(dur(arrive(tr)-tr.due))}</b></span>`:' · в срок'}`
+      :`Прибытие по расчёту: <b>${esc(ft(e))}</b> · ${late>0?`<span class="t-red"><b>опоздание ~${esc(dur(late))}</b></span>`:`<span class="t-ok"><b>запас ${esc(dur(-late))}</b></span>`}`}</p></div>
+  <div class="card"><div class="hd"><h2>Документы</h2><span class="mute small">нажмите, чтобы отметить</span></div><div>${docs}</div></div>
+  <div class="card"><h2>Вес: весь ли металл доехал</h2>
+    <div class="wt"><div><span class="mute small">Погрузка</span><b>${kg(tr.wl[0])}</b><span class="mute small">${esc(tr.wl[2])}</span></div>
+    <div><span class="mute small">Разгрузка</span><b>${wd!=null?kg(tr.wu[0]):'—'}</b><span class="mute small">${wd!=null?esc(tr.wu[2]):'ещё не взвесили'}</span></div>
+    <div><span class="mute small">Разница</span><b class="${wd==null?'':wpc>TOL?'t-red':'t-ok'}">${wd==null?'—':(wd>0?'+':'')+kg(wd)}</b><span class="mute small">${wd==null?'допуск '+String(TOL).replace('.',',')+' %':wpc.toFixed(2).replace('.',',')+' % · '+(wpc>TOL?'больше допуска':'в допуске')}</span></div></div></div>
+  <div class="card"><div class="hd"><h2>Журнал рейса</h2><span class="mute small">пишется сам</span></div>
+    <ul class="log">${log.map(x=>`<li><span class="mute small">${esc(ft(x.time))}</span><span><span class="k ${x.alert?'alert':''}">${esc(x.kind.toUpperCase())}</span><br>${esc(x.text)}</span></li>`).join('')||'<li><span></span><span class="mute">Пока пусто</span></li>'}</ul></div>
+  <button id="waTrip">Отправить статус рейса в WhatsApp</button>`;
+  $('waNext').onclick=()=>wa(`*Рейс ${tr.id}*\n${n.text}\nКто: ${n.owner}${n.due?'\nДо: '+ft(n.due):''}`);
+  $('waTrip').onclick=()=>wa(`*Рейс ${tr.id} · ${tr.cargo}*\n${PH[ph]}: ${where(tr,p.km)}, ${Math.round(p.km)} из ${tr.km} км\n${ph==='arr'||ph==='done'?'Прибыл '+ft(arrive(tr)):'Прибытие по расчёту '+ft(e)+' (срок '+ft(tr.due)+')'}\nДокументы: ${tr.docs.map(d=>d.k+(got(tr,d,t)>=d.n?' ✓':' ✕')).join(', ')}\nДальше: ${n.text} — ${n.owner}${n.due?', до '+ft(n.due):''}`);
+  $('tripView').querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const k=tr.id+'|'+b.dataset.doc;if(docOv[k])delete docOv[k];else docOv[k]=1;store.set('dm-docs',docOv);render();toast(docOv[k]?'Отмечено: получен':'Отметка снята')});
+}
+
+function renderPlant(){
+  const t=now,today=PO.filter(p=>sod(p.plan)===sod(t)).sort((a,b)=>a.plan-b.plan);
+  const planN=today.length,factN=today.filter(p=>poured(p,t)).length,dueN=today.filter(p=>p.plan<=t).length;
+  const fs=FORMS.map(([f])=>formState(f,t)),free=fs.filter(s=>s.s==='free').length;
+  const ready=Object.keys(PROD).reduce((s,k)=>s+stock(k,t),0);
+  const pa=plantAlerts(t);
+  $('pDay').textContent=new Date(t).getDate()+' '+MON[new Date(t).getMonth()];
+  $('pKpi').innerHTML=`<div><b>${factN} из ${planN}</b><span>залито сегодня по плану${dueN>factN?` · <span class="t-red">отстаём на ${dueN-factN}</span>`:''}</span></div>
+   <div><b>${free} из ${FORMS.length}</b><span>форм свободно сейчас</span></div>
+   <div><b>${ready} шт</b><span>готово к отгрузке на складе</span></div>
+   <div><b class="${pa.some(a=>a.lvl==='red')?'t-red':pa.length?'t-amb':'t-ok'}">${pa.length}</b><span>${pa.length?'задержек и рисков':'задержек нет'}</span></div>`;
+  $('pPours').innerHTML=today.map(p=>{let w,c;
+      if(poured(p,t)){const d=p.fact-p.plan;c=d>15*MIN?'amb':'ok';w=d>15*MIN?`+${dur(d)}`:'Залито'}
+      else if(p.plan<=t){c='red';w=p.moved?'Сорвано':'Опаздывает'}
+      else{c='off';w='В плане'}
+      const showWhy=p.why&&(p.plan<=t);
+      return `<div class="pour"><b>${hm(p.plan)}${poured(p,t)&&p.fact!==p.plan?` → ${hm(p.fact)}`:''}</b><span>${esc(p.f)} · ${esc(PROD[p.prod].n)}</span>${tg(c,w)}${showWhy?`<span class="why">${esc(p.why)}</span>`:''}</div>`}).join('')||'<p class="mute">На этот день заливок в демо нет (данные есть на 8 и 9 декабря).</p>';
+  const max=8;
+  $('pWeek').innerHTML=WEEK.map(([d,pn,fn])=>{const day=D(d+' 00:00'),ps=PO.filter(p=>sod(p.plan)===day);
+    const P=pn??ps.length,F=fn!=null?fn:day>sod(t)?null:ps.filter(p=>poured(p,t)).length,cur=day===sod(t);
+    return `<div><div class="cols"><i class="p" style="height:${P/max*100}%" title="план ${P}"></i><i class="f ${F!=null&&F<P&&day<sod(t)?'lo':''}" style="height:${(F||0)/max*100}%" title="факт ${F??'—'}"></i></div>
+      <span class="${cur?'cur':''}">${WD[new Date(day).getDay()]} ${new Date(day).getDate()}<br>${F??'—'}/${P}</span></div>`}).join('');
+  const W=24*HR;
+  $('pForms').innerHTML=FORMS.map(([f,kind],i)=>{const s=fs[i];
+    return `<div class="frow"><span class="nm">${esc(f)}</span><span><b>${esc(s.text)}</b>${s.s==='free'||s.s==='wait'?' '+tg(s.lvl,s.s==='free'?'свободна':'ждёт'):''}<br><span class="mute small">${esc(s.sub)} · ${esc(kind)}</span></span>
+      <div class="bar" aria-hidden="true">${formSegs(f,t,W).map(([a,b,c])=>`<i class="${c}" style="left:${((a-t)/W*100).toFixed(2)}%;width:${((b-a)/W*100).toFixed(2)}%"></i>`).join('')}</div></div>`}).join('');
+  const st=d=>`<table><tr><th>Кто нужен</th><th class="n">Нужно</th><th class="n">Есть</th></tr>${staff(d).map(([r,n,h])=>`<tr><td>${esc(r)}</td><td class="n">${n}</td><td class="n ${h<n?'short':''}">${h}${h<n?' (−'+(n-h)+')':''}</td></tr>`).join('')}</table>`;
+  $('pStaff').innerHTML=`<h3>Сегодня</h3>${st(t)}<h3 style="margin-top:10px">Завтра</h3>${st(t+DAY)}`;
+  const ep=embPlan(t);
+  $('pEmb').innerHTML=`<table><tr><th>Деталь</th><th class="n">Есть</th><th class="n">Нужно на 2 дня</th></tr>${Object.keys(EMB0).map(e=>{const x=ep[e];
+      return `<tr><td><b>${esc(e)}</b><br><span class="mute small">${esc(EMB_NAME[e].split(', ')[1])}</span></td><td class="n">${x.now}</td><td class="n">${x.need}</td></tr>${x.short?`<tr><td colspan="3" class="short">Не хватит на ${esc(x.short.p.f)} ${esc(ft(x.short.time))}${x.short.next?`, приход ${x.short.next.n} шт ${esc(ft(x.short.next.t))}`:''}</td></tr>`:''}`}).join('')}</table>
+    <p class="mute small">Приходы из цеха: ${INCOME.filter(i=>i.t>t).map(i=>`${i.e} — ${i.n} шт ${ft(i.t)}`).join('; ')||'нет'}</p>`;
+  $('pDelays').innerHTML=pa.map(a=>`<li class="${a.lvl}"><b>${esc(a.title)}</b><span class="mute">${esc(a.act)}</span><span>${esc(a.owner)} · до ${esc(ft(a.due))}</span></li>`).join('')||'<li class="ok"><b>Задержек нет</b></li>';
+  $('pShip').innerHTML=`<table><tr><th>Изделие</th><th class="n">Готово</th><th class="n">Набирает прочность</th></tr>${Object.keys(PROD).map(k=>`<tr><td>${esc(PROD[k].n)}<br><span class="mute small">${esc(PROD[k].sz)}</span></td><td class="n"><b>${stock(k,t)}</b></td><td class="n">${curing(k,t)}</td></tr>`).join('')}</table>
+   <h3 style="margin-top:6px">Заказы к отгрузке</h3>
+   <ul class="items">${ORDERS.map(o=>{const s=orderState(o,t);return `<li class="${s.lvl}"><div class="hd"><b>${esc(o.id)} · ${esc(PROD[o.prod].n)} × ${o.qty}</b>${tg(s.lvl,s.word)}</div>
+     <span class="mute">${esc(o.obj)} · отгрузка ${esc(ft(o.ship))}</span><span>Готово ${s.ready} из ${o.qty}${s.lvl!=='off'&&s.ready<o.qty?(s.when?` · все будут ${esc(ft(s.when))}`:` · не хватает ${s.miss} шт в плане`):''}</span></li>`}).join('')}</ul>`;
+}
+
+function renderAlerts(){
+  const al=allAlerts(now),open=al.filter(a=>!ack[akey(a)]),done=al.filter(a=>ack[akey(a)]);
+  const card=(a,i,isAck)=>`<div class="card al next ${a.lvl}"><div class="hd"><span class="mute small">${esc(a.mod)} · <a href="${a.href}">${esc(a.ref)}</a></span>${tg(a.lvl,a.lvl==='red'?'Срочно':'Внимание')}</div>
+    <b style="font-size:1.12rem">${esc(a.title)}</b><span>${esc(a.act)}</span><span class="mute"><b>${esc(a.owner)}</b> · до ${esc(ft(a.due))}</span>
+    <div class="row2"><button class="wa" data-wa="${i}">В WhatsApp</button><button data-ack="${i}">${isAck?'Вернуть':'Взял в работу'}</button></div></div>`;
+  $('alList').innerHTML=open.map(a=>card(a,al.indexOf(a),false)).join('')||'<div class="card"><b>Тревог нет. Всё идёт по плану.</b></div>';
+  $('ackBox').hidden=!done.length;$('ackList').innerHTML=done.map(a=>card(a,al.indexOf(a),true)).join('');
+  const box=document.querySelector('section[data-view=alerts]');
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.wa!=null)wa(waAlert(al[+b.dataset.wa]));
+    if(b.dataset.ack!=null){const k=akey(al[+b.dataset.ack]);if(ack[k])delete ack[k];else ack[k]=1;store.set('dm-ack',ack);render();toast(ack[k]?'Взято в работу':'Вернули в тревоги')}};
+}
+function setBadge(){const n=allAlerts(now).filter(a=>!ack[akey(a)]).length;$('badge').hidden=!n;$('badge').textContent=n}
+
+/* ---------- пилот ---------- */
+const BASE=Object.assign({bCalls:20,bCallMin:5,bChecks:6,bCheckMin:20,bPCalls:30,bPCallMin:5,bPChecks:2,bPCheckMin:40},store.get('dm-base')||{});
+for(const k in BASE){$(k).value=BASE[k];$(k).addEventListener('input',()=>{BASE[k]=Math.max(0,+$(k).value||0);store.set('dm-base',BASE);renderPilot()})}
+$('plTrip').innerHTML=TRIPS.map((tr,i)=>`<option value="${i}">${esc(tr.id)} · ${esc(tr.cargo)}</option>`).join('');
+$('plTrip').addEventListener('change',renderPilot);
+const hrs=m=>{const h=m/60;return(h>=10?Math.round(h):Math.round(h*10)/10).toString().replace('.',',')+' ч'};
+function renderPilot(){
+  const tr=TRIPS[+$('plTrip').value||0],log=tripLog(tr,now);
+  const auto=log.filter(x=>!x.alert&&x.kind!=='весы').length,scales=log.filter(x=>x.kind==='весы').length;
+  const keys=new Set(tripHist(tr,now).map(a=>a.key)).size;
+  const ph=phase(tr,now),wbad=ph==='done'&&Math.abs(tr.wu[0]-tr.wl[0])/tr.wl[0]*100>TOL;
+  const callsAfter=keys,checksAfter=wbad?1:0;
+  const saved=(BASE.bCalls-callsAfter)*BASE.bCallMin+(BASE.bChecks-checksAfter)*BASE.bCheckMin;
+  $('plTripOut').innerHTML=`<table><tr><th></th><th class="n">Было</th><th class="n">Стало</th></tr>
+    <tr><td>Звонков<br><span class="mute small">остались только по тревогам</span></td><td class="n">${BASE.bCalls}</td><td class="n"><b>${callsAfter}</b></td></tr>
+    <tr><td>Ручных сверок<br><span class="mute small">вес и документы сверяет система</span></td><td class="n">${BASE.bChecks}</td><td class="n"><b>${checksAfter}</b></td></tr></table>
+    <p>Экран сам ответил на <b>${auto}</b> вопросов «где машина, есть ли документ» и сверил вес <b>${scales}</b> раз.</p>
+    <p>Экономия на рейс: <span class="res">${saved>0?hrs(saved):'0 ч'}</span></p>
+    <p class="mute small">Рейс ${esc(tr.id)} · ${esc(PH[ph].toLowerCase())}. Цифры «стало» растут по мере движения машины — сдвиньте время.</p>`;
+  const d0=sod(now)+6*HR,ph2=history(plantAlerts,d0,Math.max(d0,now)),pk=new Set(ph2.map(a=>a.key)).size;
+  const savedP=(BASE.bPCalls-pk)*BASE.bPCallMin+BASE.bPChecks*BASE.bPCheckMin;
+  $('plPlantOut').innerHTML=`<table><tr><th></th><th class="n">Было</th><th class="n">Стало</th></tr>
+    <tr><td>Звонков и обходов<br><span class="mute small">только по тревогам за сегодня</span></td><td class="n">${BASE.bPCalls}</td><td class="n"><b>${pk}</b></td></tr>
+    <tr><td>Сверок плана<br><span class="mute small">план и факт видны сразу</span></td><td class="n">${BASE.bPChecks}</td><td class="n"><b>0</b></td></tr></table>
+    <p>Экономия в день: <span class="res">${savedP>0?hrs(savedP):'0 ч'}</span> · в месяц (26 смен): <b>${savedP>0?hrs(savedP*26):'0 ч'}</b></p>`;
+}
+
+/* ---------- вкладки, время, размер ---------- */
+const VIEWS=['trips','plant','alerts','pilot'];
+let view='trips',tripIdx=0;
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h.startsWith('trip/')){view='trip';tripIdx=+h.slice(5)}else view=VIEWS.includes(h)?h:'trips';
+  document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==view);
+  const tab=view==='trip'?'trips':view;
+  document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  render();scrollTo(0,0);
+}
+function render(){
+  const d=new Date(now);$('now').textContent=`Время в демо: ${WD[d.getDay()]}, ${d.getDate()} ${MON[d.getMonth()]}, ${hm(now)}`;
+  $('h0').disabled=now<=START;$('h1').disabled=$('h3').disabled=$('d1').disabled=now>=END;
+  setBadge();
+  if(view==='trips')renderTrips();else if(view==='trip')renderTrip(tripIdx);else if(view==='plant')renderPlant();else if(view==='alerts')renderAlerts();else renderPilot();
+}
+const shift=ms=>{now=ms===0?START:Math.min(END,now+ms);store.set('dm-now',now);render()};
+$('h1').onclick=()=>shift(HR);$('h3').onclick=()=>shift(3*HR);$('d1').onclick=()=>shift(DAY);$('h0').onclick=()=>{ack={};docOv={};store.set('dm-ack',ack);store.set('dm-docs',docOv);shift(0);toast('Время и отметки сброшены')};
+let fs=store.get('sp-fs')||19;const setFs=v=>{fs=Math.min(28,Math.max(16,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('sp-fs',fs)};setFs(fs);
+$('aPlus').onclick=()=>setFs(fs+2);$('aMinus').onclick=()=>setFs(fs-2);
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

@@ -1,18 +1,33 @@
 // Поиск по госзакупкам РК (ows.goszakup.gov.kz v3). Токен только из GOSZAKUP_TOKEN.
 const BASE = 'https://ows.goszakup.gov.kz';
 const H = () => ({ Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' });
+const OPEN = [210, 220]; // «Опубликован», «Опубликован (прием заявок)»
 
-async function rest(path) {
-  const r = await fetch(BASE + path, { headers: H() });
-  const t = await r.text();
-  let j; try { j = JSON.parse(t); } catch { j = { raw: t.slice(0, 3000) }; }
-  return { status: r.status, body: j };
-}
+const LOT_FIELDS = `id lotNumber nameRu descriptionRu count amount customerNameRu customerBin trdBuyId trdBuyNumberAnno
+  RefLotsStatus{nameRu} Files{filePath originalName nameRu}
+  TrdBuy{nameRu publishDate endDate kato RefBuyStatus{nameRu} RefTradeMethods{nameRu} Files{filePath originalName nameRu}}`;
+
 async function gql(query, variables) {
   const r = await fetch(BASE + '/v3/graphql', { method: 'POST', headers: H(), body: JSON.stringify({ query, variables: variables || {} }) });
   const t = await r.text();
-  let j; try { j = JSON.parse(t); } catch { j = { raw: t.slice(0, 3000) }; }
-  return { status: r.status, body: j };
+  let j; try { j = JSON.parse(t); } catch { throw new Error('ответ не JSON, код ' + r.status); }
+  if (j.errors && !j.data) throw new Error(j.errors.map(e => e.message).join('; '));
+  return j;
+}
+
+const clean = s => String(s || '').trim().slice(0, 80);
+function shape(l) {
+  const tb = l.TrdBuy || {};
+  const files = [...(l.Files || []), ...(tb.Files || [])];
+  const seen = new Set();
+  return {
+    id: l.id, lotNumber: l.lotNumber, name: l.nameRu, desc: l.descriptionRu, count: l.count, amount: l.amount,
+    customer: l.customerNameRu, customerBin: l.customerBin, status: l.RefLotsStatus && l.RefLotsStatus.nameRu,
+    anno: l.trdBuyNumberAnno, annoId: l.trdBuyId, annoName: tb.nameRu, published: tb.publishDate, deadline: tb.endDate,
+    method: tb.RefTradeMethods && tb.RefTradeMethods.nameRu, kato: (tb.kato || [])[0] || '',
+    files: files.filter(f => f && f.filePath && !seen.has(f.filePath) && seen.add(f.filePath)).map(f => ({ name: f.nameRu || f.originalName, file: f.originalName, url: f.filePath })),
+    portal: `https://goszakup.gov.kz/ru/announce/index/${l.trdBuyId}`
+  };
 }
 
 module.exports = async (req, res) => {
@@ -23,14 +38,39 @@ module.exports = async (req, res) => {
   if (!process.env.ACCESS_CODE || p.code !== process.env.ACCESS_CODE) return res.status(401).json({ error: 'Неверный код доступа' });
   if (!process.env.GOSZAKUP_TOKEN) return res.status(500).json({ error: 'Не задан токен госзакупок' });
   try {
-    if (p.mode === 'probe') {
-      const path = String(p.path || '/v3/trd-buy?limit=1');
-      if (!path.startsWith('/v3/')) return res.status(400).json({ error: 'path' });
-      return res.status(200).json(await rest(path));
+    if (p.mode === 'search') {
+      const terms = String(p.q || '').split(',').map(clean).filter(Boolean).slice(0, 6);
+      if (!terms.length) return res.status(400).json({ error: 'Введите, что искать' });
+      const open = String(p.open) !== '0';
+      const after = terms.length === 1 && p.after ? Number(p.after) : undefined;
+      const field = p.where === 'desc' ? 'nameDescriptionRu' : 'nameRu';
+      const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:30,after:$a){${LOT_FIELDS}}}`;
+      const results = await Promise.all(terms.map(t => gql(query, { f: { [field]: t, ...(open ? { refLotStatusId: OPEN } : {}) }, a: after })));
+      const map = new Map();
+      let total = 0, next = null;
+      results.forEach(r => {
+        (r.data && r.data.Lots || []).forEach(l => map.set(l.id, shape(l)));
+        const pi = r.extensions && r.extensions.pageInfo || {};
+        total += pi.totalCount || 0;
+        if (terms.length === 1 && pi.hasNextPage) next = pi.lastId;
+      });
+      const items = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
+      return res.status(200).json({ items, total, next });
     }
-    if (p.mode === 'gql') return res.status(200).json(await gql(String(p.query || '{ __schema { queryType { fields { name } } } }')));
+    if (p.mode === 'file') {
+      const url = String(p.url || '');
+      if (!/^https:\/\/ows\.goszakup\.gov\.kz\/download\//.test(url)) return res.status(400).json({ error: 'Неверная ссылка' });
+      const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}` } });
+      if (!r.ok) return res.status(r.status).json({ error: 'Файл недоступен: ' + r.status });
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.setHeader('Content-Type', r.headers.get('content-type') || 'application/pdf');
+      const name = String(p.name || 'document.pdf').replace(/[^\w.\-]/g, '_');
+      res.setHeader('Content-Disposition', `inline; filename="${name}"`);
+      return res.status(200).send(buf);
+    }
+    if (p.mode === 'gql') return res.status(200).json(await gql(String(p.query || '{__typename}')));
     return res.status(400).json({ error: 'Неизвестный режим' });
   } catch (e) {
-    return res.status(502).json({ error: 'Госзакупки недоступны: ' + e.message });
+    return res.status(502).json({ error: 'Госзакупки не ответили: ' + e.message });
   }
 };

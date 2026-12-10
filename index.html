@@ -68,8 +68,8 @@ details[open]>summary::before{transform:rotate(90deg)}
 .res{font-family:"Inter Tight";font-size:2.2rem;font-weight:700}
 .chips{display:grid;gap:8px}
 .chips button{justify-content:flex-start;text-align:left;font-weight:500;border-color:var(--line);background:var(--panel);padding:12px 16px;line-height:1.35}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.tabs a{display:grid;place-items:center;gap:2px;min-height:68px;color:var(--mute);text-decoration:none;font-weight:600;font-size:.9rem}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs a{display:grid;place-items:center;gap:2px;min-height:68px;color:var(--mute);text-decoration:none;font-weight:600;font-size:.82rem}
 .tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--ink)}
 .tabs a[aria-current=page] svg{stroke-width:2.6}
@@ -80,6 +80,19 @@ details[open]>summary::before{transform:rotate(90deg)}
 .err{color:var(--red);font-weight:600;min-height:1.4em}
 .toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:12px 20px;border-radius:12px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;font-weight:600;max-width:92vw}
 .toast.on{opacity:1}
+.chk{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600}
+.chk input{width:28px;height:28px;min-height:0;accent-color:var(--ink)}
+.pre{display:flex;flex-wrap:wrap;gap:8px}
+.pre button{width:auto;min-height:48px;padding:0 16px;border-color:var(--line);background:var(--panel);font-weight:600}
+.pre button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.zl{display:grid;gap:8px}
+.zl .sum{font-family:"Inter Tight";font-size:1.5rem;font-weight:700}
+.zl .dl{font-weight:700}
+.zl .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:4px}
+.files{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}
+.files a{display:flex;align-items:center;min-height:48px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);font-weight:600;text-decoration:none}
+.btn{text-decoration:none}
+.star[aria-pressed=true]{background:#f3c623;border-color:#f3c623;color:#000}
 @media(prefers-reduced-motion:reduce){.toast,summary::before{transition:none}}
 </style></head>
 <body>
@@ -159,12 +172,24 @@ details[open]>summary::before{transform:rotate(90deg)}
     <p class="mute" style="margin:8px 0">Ваши отметки пропадут.</p><button id="reset">Вернуть</button>
   </details>
 </section>
+<section data-view="zakup" hidden>
+  <h1>Закупки</h1>
+  <div class="pre" id="pre"></div>
+  <div class="two"><input id="zq" type="search" placeholder="Например: арматура А500" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
+  <label class="chk"><input type="checkbox" id="zopen" checked> Только где ещё принимают заявки</label>
+  <label class="chk"><input type="checkbox" id="zdesc"> Искать и в описании лота</label>
+  <button id="zfav">Избранное</button>
+  <p class="mute" id="zstate" role="status"></p>
+  <div id="zres" style="display:grid;gap:14px"></div>
+  <button id="zmore" hidden>Показать ещё</button>
+</section>
 </main>
 
 <nav class="tabs" aria-label="Разделы">
   <a href="#today"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Сегодня</span></a>
   <a href="#todo"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg><span>Дела <span class="badge" id="badge" hidden></span></span></a>
   <a href="#ask"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Спросить</span></a>
+  <a href="#zakup"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Закупки</span></a>
   <a href="#more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Ещё</span></a>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -190,7 +215,7 @@ const LOTNAME={'261770':'Первая машина','261935':'Вторая ма�
 const wa=txt=>{location.href='https://wa.me/?text='+encodeURIComponent(txt)};
 
 /* вкладки */
-const VIEWS=['today','todo','ask','more'];
+const VIEWS=['today','todo','ask','zakup','more'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 
@@ -298,6 +323,43 @@ function renderEx(r){
 const calc=()=>{const t=+$('lT').value||0,p=+$('lP').value||0,c=+$('lC').value||0,x=+$('lX').value||0;$('lR').textContent=Math.round(Math.max(0,t*(p-c))+x).toLocaleString('ru-RU')+' $';store.set('sp-loss',{t,p,x})};
 const ls=store.get('sp-loss');if(ls){$('lT').value=ls.t;$('lP').value=ls.p;$('lX').value=ls.x}
 ['lT','lP','lC','lX'].forEach(id=>$(id).addEventListener('input',calc));calc();
+
+/* закупки */
+const PRE=[['Трубы','труба'],['Арматура','арматура'],['ЖБИ','железобетон,ЖБИ,плита перекрытия,кольцо колодца'],['Лист стальной','лист стальной,прокат листовой'],['Швеллер, балка','швеллер,балка двутавровая'],['Уголок, профиль','уголок стальной,профиль стальной'],['Металлопрокат','металлопрокат,сталь']];
+$('pre').innerHTML=PRE.map(([n,q])=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(n)}</button>`).join('');
+let zq='',zafter=null,zitems=[],favs=store.get('sp-fav')||{};
+const tg=n=>Math.round(n||0).toLocaleString('ru-RU')+' ₸';
+const pdt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
+function deadline(s){const d=pdt(s);if(!d)return['нет даты',''];const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/864e5);const t=d.getDate()+' '+MON[d.getMonth()]+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return[n<0?'приём закрыт ('+t+')':n===0?'сегодня до '+t.split(', ')[1]:'до '+t+' · '+(n===1?'завтра':'через '+dn(n)),n<0?'t-off':n<=2?'t-red':'t-ok']}
+const fileUrl=f=>'/api/zakup?mode=file&code='+encodeURIComponent(code)+'&name='+encodeURIComponent(f.file||'doc.pdf')+'&url='+encodeURIComponent(f.url);
+function lotCard(l){const[dt,dc]=deadline(l.deadline);const fav=!!favs[l.id];return `<article class="card zl" data-id="${esc(l.id)}">
+  <b style="font-size:1.12rem;line-height:1.3">${esc(l.name)}</b>${l.desc?`<span>${esc(l.desc)}</span>`:''}
+  <div class="sum">${esc(tg(l.amount))}</div><span class="mute">Количество: ${esc(l.count)} · ${esc(l.method||'')}</span>
+  <span class="dl ${dc}">Заявки ${esc(dt)}</span>
+  <span class="mute">Заказчик: ${esc(l.customer)}</span>
+  <details><summary>Документы (${l.files.length})</summary><ul class="files">${l.files.map(f=>`<li><a href="${esc(fileUrl(f))}" target="_blank" rel="noopener">${esc(f.name)}</a></li>`).join('')||'<li class="mute">Документов нет</li>'}</ul></details>
+  <div class="acts"><button class="pri" data-ai>Спросить помощника</button><a class="btn" href="${esc(l.portal)}" target="_blank" rel="noopener">Открыть на портале</a><button class="star" data-fav aria-pressed="${fav}">${fav?'В избранном':'В избранное'}</button></div>
+  <div class="out" data-ans hidden></div></article>`}
+function drawZ(list,append){$('zres').innerHTML=(append?$('zres').innerHTML:'')+list.map(lotCard).join('')}
+async function zsearch(append){
+  if(!append){zitems=[];zafter=null}
+  $('zstate').textContent='Ищу…';$('zmore').hidden=true;
+  try{const j=await fetch('/api/zakup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'search',code,q:zq,open:$('zopen').checked?1:0,where:$('zdesc').checked?'desc':'name',after:append?zafter:undefined})}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.error||'Ошибка');return x});
+    zitems=zitems.concat(j.items);zafter=j.next;drawZ(j.items,append);
+    $('zstate').textContent=zitems.length?`Найдено: ${j.total.toLocaleString('ru-RU')}. Показано ${zitems.length}, новые сверху.`:'Ничего не нашлось. Попробуйте другое слово.';
+    $('zmore').hidden=!zafter;
+  }catch(e){$('zstate').textContent=e.message}
+}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));zq=b.dataset.q;$('zq').value=b.textContent;zsearch(false)});
+$('zgo').addEventListener('click',()=>{const v=$('zq').value.trim();if(!v){$('zstate').textContent='Напишите, что ищем';return}const pr=PRE.find(x=>x[0]===v);zq=pr?pr[1]:v;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===v));zsearch(false)});
+$('zq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('zgo').click()}});
+['zopen','zdesc'].forEach(id=>$(id).addEventListener('change',()=>{if(zq)zsearch(false)}));
+$('zmore').addEventListener('click',()=>zsearch(true));
+$('zfav').addEventListener('click',()=>{const l=Object.values(favs);zitems=l;zafter=null;$('zmore').hidden=true;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));drawZ(l,false);$('zstate').textContent=l.length?'Избранное: '+l.length:'В избранном пока пусто. Нажмите «В избранное» у лота.'});
+$('zres').addEventListener('click',e=>{const b=e.target.closest('button');const card=e.target.closest('.zl');if(!b||!card)return;const l=zitems.find(x=>String(x.id)===card.dataset.id)||favs[card.dataset.id];if(!l)return;
+  if(b.hasAttribute('data-fav')){if(favs[l.id]){delete favs[l.id];b.setAttribute('aria-pressed',false);b.textContent='В избранное'}else{favs[l.id]=l;b.setAttribute('aria-pressed',true);b.textContent='В избранном'}store.set('sp-fav',favs)}
+  if(b.hasAttribute('data-ai')){const o=card.querySelector('[data-ans]');busy(b,null,async()=>{const j=await api({mode:'lot',lot:{...l,files:l.files.map(f=>f.name)}});o.hidden=false;o.textContent=j.answer;const w=document.createElement('button');w.className='wa';w.style.marginTop='10px';w.textContent='Отправить в WhatsApp';w.addEventListener('click',()=>wa(l.name+' — '+tg(l.amount)+'\n'+l.portal+'\n\n'+j.answer));o.append(w)})}
+});
 
 if(code)login();
 }

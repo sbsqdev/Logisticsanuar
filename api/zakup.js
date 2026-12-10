@@ -6,12 +6,24 @@ const LOT_FIELDS = `id lotNumber nameRu descriptionRu count amount customerNameR
   RefLotsStatus{nameRu} Files{filePath originalName nameRu}
   TrdBuy{nameRu publishDate endDate kato RefBuyStatus{nameRu} RefTradeMethods{nameRu} Files{filePath originalName nameRu}}`;
 
+const pause = ms => new Promise(r => setTimeout(r, ms));
+// госзакупки часто обрывают соединение из-за рубежа: повторяем до 4 раз
 async function gql(query, variables) {
-  const r = await fetch(BASE + '/v3/graphql', { method: 'POST', headers: H(), body: JSON.stringify({ query, variables: variables || {} }) });
-  const t = await r.text();
-  let j; try { j = JSON.parse(t); } catch { throw new Error('ответ не JSON, код ' + r.status); }
-  if (j.errors && !j.data) throw new Error(j.errors.map(e => e.message).join('; '));
-  return j;
+  let last;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(BASE + '/v3/graphql', { method: 'POST', headers: H(), body: JSON.stringify({ query, variables: variables || {} }), signal: AbortSignal.timeout(15000) });
+      const t = await r.text();
+      let j; try { j = JSON.parse(t); } catch { throw new Error('ответ не JSON, код ' + r.status); }
+      if (j.errors && !j.data) throw new Error(j.errors.map(e => e.message).join('; '));
+      return j;
+    } catch (e) {
+      last = e; console.error('goszakup', i, e.message, e.cause && (e.cause.code || e.cause.message));
+      if (/^(ответ не JSON|Cannot|Field|Unknown)/.test(e.message)) throw e;
+      await pause(700 * (i + 1));
+    }
+  }
+  throw last;
 }
 
 const clean = s => String(s || '').trim().slice(0, 80);
@@ -45,13 +57,10 @@ module.exports = async (req, res) => {
       const fields = p.where === 'desc' ? ['nameRu', 'nameDescriptionRu'] : ['nameRu'];
       const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:50,after:$a){${LOT_FIELDS}}}`;
       // госзакупки обрывают частые и параллельные запросы: идём по очереди, с паузой и повтором
-      const pause = ms => new Promise(r => setTimeout(r, ms));
       const results = [];
       for (const t of terms) for (const fld of fields) {
         const vars = { f: { [fld]: t }, a: after };
-        let r = null;
-        for (let i = 0; i < 3 && !r; i++) { try { r = await gql(query, vars); } catch (e) { if (i === 2) throw e; await pause(800 * (i + 1)); } }
-        results.push(r); await pause(250);
+        results.push(await gql(query, vars)); await pause(250);
       }
       const now = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); // время Казахстана, UTC+5
       const map = new Map();

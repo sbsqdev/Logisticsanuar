@@ -48,7 +48,8 @@ module.exports = async (req, res) => {
   let b = req.body || {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   const p = { ...q, ...b };
-  if (!process.env.ACCESS_CODE || p.code !== process.env.ACCESS_CODE) return res.status(401).json({ error: 'Неверный код доступа' });
+  const ok = [process.env.ACCESS_CODE, process.env.ZAKUP_CODE].some(c => c && p.code === c);
+  if (!ok || (p.mode === 'gql' && p.code !== process.env.ACCESS_CODE)) return res.status(401).json({ error: 'Неверный код доступа' });
   if (!process.env.GOSZAKUP_TOKEN) return res.status(500).json({ error: 'Не задан токен госзакупок' });
   try {
     if (p.mode === 'search') {

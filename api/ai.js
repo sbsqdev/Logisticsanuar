@@ -43,10 +43,13 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Только POST' });
   let b = req.body || {};
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
-  if (!process.env.ACCESS_CODE || b.code !== process.env.ACCESS_CODE) {
-    return res.status(401).json({ error: 'Неверный код доступа' });
-  }
-  if (b.mode === 'seed') return res.status(200).json(seed);
+  // два кода: полный (поставки и закупки) и отдельный только для закупок
+  const role = process.env.ACCESS_CODE && b.code === process.env.ACCESS_CODE ? 'full'
+    : process.env.ZAKUP_CODE && b.code === process.env.ZAKUP_CODE ? 'zakup' : null;
+  if (!role) return res.status(401).json({ error: 'Неверный код доступа' });
+  if (role === 'zakup' && b.mode === 'seed') return res.status(200).json({ role });
+  if (role === 'zakup' && b.mode !== 'lot') return res.status(403).json({ error: 'С этим кодом доступны только закупки' });
+  if (b.mode === 'seed') return res.status(200).json({ ...seed, role });
   if (!PROMPTS[b.mode]) return res.status(400).json({ error: 'Неизвестный режим' });
   if (!process.env.DEEPSEEK_API_KEY) return res.status(500).json({ error: 'Не задан ключ DeepSeek на сервере' });
 

@@ -72,6 +72,8 @@ details[open]>summary::before{transform:rotate(90deg)}
 .tabs a{display:grid;place-items:center;gap:2px;min-height:68px;color:var(--mute);text-decoration:none;font-weight:600;font-size:.82rem}
 .tabs a svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs a[aria-current=page]{color:var(--ink)}
+.zonly .tabs{display:none}
+body.zonly{padding-bottom:40px}
 .tabs a[aria-current=page] svg{stroke-width:2.6}
 .badge{background:var(--red);color:#fff;border-radius:99px;font-size:.75rem;padding:0 6px;margin-left:2px}
 #gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20;padding:16px}
@@ -229,7 +231,7 @@ const wa=txt=>{location.href='https://wa.me/?text='+encodeURIComponent(txt)};
 
 /* вкладки */
 const VIEWS=['today','todo','ask','zakup','more'];
-function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
+function route(){const v=document.body.classList.contains('zonly')?'zakup':VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'today';document.querySelectorAll('section[data-view]').forEach(s=>s.hidden=s.dataset.view!==v);document.querySelectorAll('.tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});scrollTo(0,0)}
 addEventListener('hashchange',route);route();
 
 /* размер текста */
@@ -244,7 +246,9 @@ async function api(body){
   return j;
 }
 async function login(){
-  try{seed=await api({mode:'seed'});store.set('sp-code',code);$('gate').hidden=true;timeline=seed.timeline;rows=store.get('sp-rows-v3')||seed.registry.map(r=>({...r}));render()}
+  try{seed=await api({mode:'seed'});store.set('sp-code',code);$('gate').hidden=true;
+    if(seed.role==='zakup'){document.body.classList.add('zonly');route();return}
+    document.body.classList.remove('zonly');timeline=seed.timeline;rows=store.get('sp-rows-v3')||seed.registry.map(r=>({...r}));render()}
   catch(e){$('gate').hidden=false;$('gateErr').textContent=code?e.message:''}
 }
 $('gateForm').addEventListener('submit',e=>{e.preventDefault();code=$('codeIn').value.trim();$('gateErr').textContent='Проверяю…';login()});

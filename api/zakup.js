@@ -3,7 +3,7 @@ const BASE = 'https://ows.goszakup.gov.kz';
 const H = () => ({ Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' });
 
 const LOT_FIELDS = `id lotNumber nameRu descriptionRu count amount customerNameRu customerBin trdBuyId trdBuyNumberAnno
-  RefLotsStatus{nameRu} Files{filePath originalName nameRu}
+  plnPointKatoList RefLotsStatus{nameRu} Files{filePath originalName nameRu}
   TrdBuy{nameRu publishDate endDate kato RefBuyStatus{nameRu} RefTradeMethods{nameRu} Files{filePath originalName nameRu}}`;
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
@@ -37,7 +37,7 @@ function shape(l) {
     id: l.id, lotNumber: l.lotNumber, name: l.nameRu, desc: l.descriptionRu, count: l.count, amount: l.amount,
     customer: l.customerNameRu, customerBin: l.customerBin, status: l.RefLotsStatus && l.RefLotsStatus.nameRu,
     anno: l.trdBuyNumberAnno, annoId: l.trdBuyId, annoName: tb.nameRu, published: tb.publishDate, deadline: tb.endDate,
-    method: tb.RefTradeMethods && tb.RefTradeMethods.nameRu, kato: (tb.kato || [])[0] || '',
+    method: tb.RefTradeMethods && tb.RefTradeMethods.nameRu, kato: [...(l.plnPointKatoList || []), ...(tb.kato || [])].find(Boolean) || '',
     files: files.filter(f => f && f.filePath && !seen.has(f.filePath) && seen.add(f.filePath)).map(f => ({ name: f.nameRu || f.originalName, file: f.originalName, url: f.filePath })),
     portal: `https://goszakup.gov.kz/ru/announce/index/${l.trdBuyId}`
   };
@@ -52,34 +52,30 @@ module.exports = async (req, res) => {
   if (!process.env.GOSZAKUP_TOKEN) return res.status(500).json({ error: 'Не задан токен госзакупок' });
   try {
     if (p.mode === 'search') {
-      const terms = String(p.q || '').split(',').map(clean).filter(Boolean).slice(0, 8);
+      const terms = String(p.q || '').split(',').map(clean).filter(Boolean).slice(0, 10);
       if (!terms.length) return res.status(400).json({ error: 'Введите, что искать' });
       const open = String(p.open) !== '0';
-      const after = terms.length === 1 && p.after ? Number(p.after) : undefined;
       const fields = p.where === 'desc' ? ['nameRu', 'nameDescriptionRu'] : ['nameRu'];
-      const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:50,after:$a){${LOT_FIELDS}}}`;
-      // госзакупки обрывают частые и параллельные запросы: идём по очереди, с паузой и повтором
+      // открытых лотов по одному слову обычно меньше 200, поэтому берём их сразу целиком,
+      // а регион, сортировку и исключения делает страница
+      const query = `query($f:LotsFiltersInput){Lots(filter:$f,limit:${open ? 200 : 100}){${LOT_FIELDS}}}`;
       const results = [];
       for (const t of terms) for (const fld of fields) {
-        const vars = { f: open ? { [fld]: t, refLotStatusId: OPEN_STATUS } : { [fld]: t }, a: after };
-        results.push(await gql(query, vars)); await pause(250);
+        const vars = { f: open ? { [fld]: t, refLotStatusId: OPEN_STATUS } : { [fld]: t } };
+        results.push(await gql(query, vars)); await pause(150);
       }
       const now = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); // время Казахстана, UTC+5
       const map = new Map();
-      let total = 0, next = null;
       results.forEach(r => {
         (r.data && r.data.Lots || []).forEach(l => {
           const x = shape(l);
           const closed = /состоял|отмен|расторг|архив/i.test(x.status || '') || (x.deadline && x.deadline.slice(0, 16) < now);
           if (!open || !closed) map.set(l.id, x);
         });
-        const pi = r.extensions && r.extensions.pageInfo || {};
-        total += pi.totalCount || 0;
-        if (after !== undefined || terms.length === 1) { if (pi.hasNextPage) next = pi.lastId; }
       });
       const items = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
       res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
-      return res.status(200).json({ items, total, next: fields.length === 1 ? next : null });
+      return res.status(200).json({ items, total: items.length });
     }
     if (p.mode === 'file') {
       const url = String(p.url || '');

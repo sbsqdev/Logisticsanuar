@@ -86,6 +86,11 @@ details[open]>summary::before{transform:rotate(90deg)}
 .pre button{width:auto;min-height:48px;padding:0 16px;border-color:var(--line);background:var(--panel);font-weight:600}
 .pre button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .zl{display:grid;gap:8px}
+.lbl{font-weight:700;margin:0;font-size:.95rem}
+.fl{display:grid;gap:6px}
+.zopts{padding:4px 16px}
+.zstate{font-weight:700;font-size:1.1rem;margin:4px 0}
+.reg{font-weight:600}
 .zl .sum{font-family:"Inter Tight";font-size:1.5rem;font-weight:700}
 .zl .dl{font-weight:700}
 .zl .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin-top:4px}
@@ -174,12 +179,20 @@ details[open]>summary::before{transform:rotate(90deg)}
 </section>
 <section data-view="zakup" hidden>
   <h1>Закупки</h1>
+  <p class="lbl">Что ищем</p>
   <div class="pre" id="pre"></div>
-  <div class="two"><input id="zq" type="search" placeholder="Например: арматура, швеллер" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
-  <label class="chk"><input type="checkbox" id="zopen" checked> Только где ещё принимают заявки</label>
-  <label class="chk"><input type="checkbox" id="zdesc"> Искать и в описании лота</label>
+  <div class="two"><input id="zq" type="search" placeholder="Или своё слово: щебень, люк" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
+  <div class="two">
+    <label class="fl"><span class="lbl">Регион</span><select id="zreg" aria-label="Регион"><option value="">Весь Казахстан</option></select></label>
+    <label class="fl"><span class="lbl">Порядок</span><select id="zsort" aria-label="Порядок"><option value="new">Сначала новые</option><option value="dl">Срок подачи скоро</option><option value="sum">Сумма больше</option></select></label>
+  </div>
+  <details class="card zopts"><summary>Ещё настройки</summary>
+    <label class="chk"><input type="checkbox" id="zopen" checked> Только где ещё принимают заявки</label>
+    <label class="chk"><input type="checkbox" id="zdesc"> Искать и в описании лота</label>
+    <label class="fl"><span class="lbl">Сумма от, тенге</span><input id="zmin" type="number" inputmode="numeric" min="0" step="100000" placeholder="0"></label>
+  </details>
   <button id="zfav">Избранное</button>
-  <p class="mute" id="zstate" role="status"></p>
+  <p class="zstate" id="zstate" role="status"></p>
   <div id="zres" style="display:grid;gap:14px"></div>
   <button id="zmore" hidden>Показать ещё</button>
 </section>
@@ -325,14 +338,25 @@ const ls=store.get('sp-loss');if(ls){$('lT').value=ls.t;$('lP').value=ls.p;$('lX
 ['lT','lP','lC','lX'].forEach(id=>$(id).addEventListener('input',calc));calc();
 
 /* закупки */
-const PRE=[['Трубы','труба,трубы'],['Арматура','арматура,арматурная'],['ЖБИ','железобетонная,железобетонное,железобетонный,железобетонные,ЖБИ,плита перекрытия'],['Лист стальной','лист стальной,сталь листовая,прокат листовой'],['Швеллер, балка','швеллер,балка'],['Уголок, профиль','уголок,профиль стальной,труба профильная'],['Металлопрокат','металлопрокат,сталь,стальной']];
-$('pre').innerHTML=PRE.map(([n,q])=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(n)}</button>`).join('');
-let zq='',zafter=null,zitems=[],favs=store.get('sp-fav')||{};
+// категории: слова для поиска (как пишут в лотах) и слова-исключения
+const CATS=[
+ ['ЖБИ','железобетонная,железобетонное,железобетонный,железобетонные,железобетонных,ЖБИ,плиты перекрытия,сваи',''],
+ ['Бетон','бетон,бетона,бетонная,бетонные,смесь бетонная,раствор строительный','железобетон,бетоносмес,бетономеш,вибратор,кольц'],
+ ['Стальные трубы','труба,трубы,трубы стальные','полиэтилен,пэ ,пнд,пвх,полипропилен,ппр,гофр,канализ,пластик,фанов,металлопласт,асбест,хризотил,водосточ,дренаж,резин,стекл,медн,латун,термоусад,вентиляц,дымоход,кабел,гибк,сифон,слив,трубка,полимер,теплоизол,изоляц'],
+ ['Задвижки','задвижка,задвижки,затвор дисковый,затвор,кран шаровый,клапан обратный','бетон,окон,двер,унитаз,смесител,бачк,раковин'],
+ ['Арматура','арматура,арматурная,сталь арматурная','запорн,трубопровод,светильн,смесител,сантехн,душев,водоразбор,заливн,бачк,слив,кран'],
+ ['Металлопрокат','лист стальной,швеллер,балка,уголок стальной,профиль стальной,металлопрокат,сталь листовая','дерев,брус,клеен']];
+const REG={'10':'Абайская','11':'Акмолинская','15':'Актюбинская','19':'Алматинская','23':'Атырауская','27':'Западно-Казахстанская','31':'Жамбылская','33':'Жетысуская','35':'Карагандинская','39':'Костанайская','43':'Кызылординская','47':'Мангистауская','55':'Павлодарская','59':'Северо-Казахстанская','61':'Туркестанская','62':'Улытауская','63':'Восточно-Казахстанская','71':'Астана','75':'Алматы','79':'Шымкент'};
+const regOf=l=>REG[String(l.kato||'').slice(0,2)]||'Не указан';
+$('pre').innerHTML=CATS.map(([n])=>`<button type="button" data-n="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
+let zregSel=store.get('sp-zreg')||'',zq='',zex=[],zall=[],zitems=[],zshown=0,favs=store.get('sp-fav')||{};
+$('zsort').value=store.get('sp-zsort')||'new';
 const tg=n=>Math.round(n||0).toLocaleString('ru-RU')+' ₸';
 const pdt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
 function deadline(s){const d=pdt(s);if(!d)return['нет даты',''];const n=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-today)/864e5);const t=d.getDate()+' '+MON[d.getMonth()]+', '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');return[n<0?'приём закрыт ('+t+')':n===0?'сегодня до '+t.split(', ')[1]:'до '+t+' · '+(n===1?'завтра':'через '+dn(n)),n<0?'t-off':n<=2?'t-red':'t-ok']}
 const fileUrl=f=>'/api/zakup?mode=file&code='+encodeURIComponent(code)+'&name='+encodeURIComponent(f.file||'doc.pdf')+'&url='+encodeURIComponent(f.url);
 function lotCard(l){const[dt,dc]=deadline(l.deadline);const fav=!!favs[l.id];return `<article class="card zl" data-id="${esc(l.id)}">
+  <span class="reg mute">${esc(regOf(l))}</span>
   <b style="font-size:1.12rem;line-height:1.3">${esc(l.name)}</b>${l.desc?`<span>${esc(l.desc)}</span>`:''}
   <div class="sum">${esc(tg(l.amount))}</div><span class="mute">Количество: ${esc(l.count)} · ${esc(l.method||'')}</span>
   <span class="dl ${dc}">Заявки ${esc(dt)}</span>
@@ -340,25 +364,39 @@ function lotCard(l){const[dt,dc]=deadline(l.deadline);const fav=!!favs[l.id];ret
   <details><summary>Документы (${l.files.length})</summary><ul class="files">${l.files.map(f=>`<li><a href="${esc(fileUrl(f))}" target="_blank" rel="noopener">${esc(f.name)}</a></li>`).join('')||'<li class="mute">Документов нет</li>'}</ul></details>
   <div class="acts"><button class="pri" data-ai>Спросить помощника</button><a class="btn" href="${esc(l.portal)}" target="_blank" rel="noopener">Открыть на портале</a><button class="star" data-fav aria-pressed="${fav}">${fav?'В избранном':'В избранное'}</button></div>
   <div class="out" data-ans hidden></div></article>`}
-function drawZ(list,append){$('zres').innerHTML=(append?$('zres').innerHTML:'')+list.map(lotCard).join('')}
-async function zsearch(append){
-  if(!append){zitems=[];zafter=null}
-  $('zstate').textContent='Ищу…';$('zmore').hidden=true;
-  try{const qs=new URLSearchParams({mode:'search',code,q:zq,open:$('zopen').checked?1:0,where:$('zdesc').checked?'desc':'name'});if(append&&zafter)qs.set('after',zafter);
+// фильтры по уже найденным лотам: регион, сумма, исключения, порядок
+function zapply(){
+  const ex=zex,min=+$('zmin').value||0,reg=zregSel;
+  const base=zall.filter(l=>{const t=((l.name||'')+' '+(l.desc||'')+' ').toLowerCase();return !ex.some(w=>t.includes(w))&&(l.amount||0)>=min});
+  const cnt={};base.forEach(l=>{const r=regOf(l);cnt[r]=(cnt[r]||0)+1});
+  const regs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b));
+  if(reg&&!cnt[reg])regs.push(reg);
+  $('zreg').innerHTML=`<option value="">Весь Казахстан (${base.length})</option>`+regs.map(r=>`<option value="${esc(r)}">${esc(r)} (${cnt[r]||0})</option>`).join('');
+  $('zreg').value=reg;
+  const so=$('zsort').value,key={new:(a,b)=>String(b.published).localeCompare(String(a.published)),dl:(a,b)=>String(a.deadline).localeCompare(String(b.deadline)),sum:(a,b)=>(b.amount||0)-(a.amount||0)}[so];
+  zitems=base.filter(l=>!reg||regOf(l)===reg).sort(key);zshown=0;$('zres').innerHTML='';zpage();
+  $('zstate').textContent=zitems.length?`Найдено ${zitems.length}`+(reg?' · '+reg:'')+(so==='dl'?'. Сверху — у кого срок раньше.':so==='sum'?'. Сверху — самые крупные.':'. Сверху — новые.'):(zall.length?'В этом регионе ничего нет. Выберите «Весь Казахстан».':'Ничего не нашлось. Попробуйте другое слово'+($('zopen').checked?' или в «Ещё настройки» снимите галочку «Только где ещё принимают заявки».':'.'));
+}
+function zpage(){const part=zitems.slice(zshown,zshown+20);$('zres').insertAdjacentHTML('beforeend',part.map(lotCard).join(''));zshown+=part.length;$('zmore').hidden=zshown>=zitems.length;$('zmore').textContent='Показать ещё ('+(zitems.length-zshown)+')'}
+async function zsearch(){
+  $('zstate').textContent='Ищу… это может занять до 20 секунд';$('zmore').hidden=true;$('zres').innerHTML='';
+  try{const qs=new URLSearchParams({mode:'search',code,q:zq,open:$('zopen').checked?1:0,where:$('zdesc').checked?'desc':'name'});
     const get=()=>fetch('/api/zakup?'+qs).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.error||'Ошибка');return x});
     // сайт госзакупок иногда не отвечает: пробуем ещё раз сами
     const j=await get().catch(()=>{$('zstate').textContent='Госзакупки отвечают медленно, пробую ещё раз…';return new Promise(r=>setTimeout(r,1500)).then(get)});
-    zitems=zitems.concat(j.items);zafter=j.next;drawZ(j.items,append);
-    $('zstate').textContent=zitems.length?`Показано ${zitems.length}, новые сверху.`+($('zopen').checked?' Только открытые.':''):($('zopen').checked&&j.next?'Среди последних лотов открытых нет. Нажмите «Показать ещё».':'Ничего не нашлось. Попробуйте другое слово или снимите галочку «Только где ещё принимают заявки».');
-    $('zmore').hidden=!zafter;
+    zall=j.items;zapply();$('zstate').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){$('zstate').textContent='Сайт госзакупок сейчас не отвечает. Подождите минуту и нажмите «Найти» ещё раз.'}
 }
-$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));zq=b.dataset.q;$('zq').value=b.textContent;zsearch(false)});
-$('zgo').addEventListener('click',()=>{const v=$('zq').value.trim();if(!v){$('zstate').textContent='Напишите, что ищем';return}const pr=PRE.find(x=>x[0]===v);zq=pr?pr[1]:v;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.textContent===v));zsearch(false)});
+function zcat(n){const c=CATS.find(x=>x[0].toLowerCase()===n.toLowerCase());$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!!c&&x.dataset.n===c[0]));if(c){zq=c[1];zex=c[2]?c[2].split(','):[];$('zq').value=''}else{zq=n;zex=[]}zsearch()}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zcat(b.dataset.n)});
+$('zgo').addEventListener('click',()=>{const v=$('zq').value.trim();if(!v){$('zstate').textContent='Напишите, что ищем, или нажмите кнопку выше';return}zcat(v)});
 $('zq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('zgo').click()}});
-['zopen','zdesc'].forEach(id=>$(id).addEventListener('change',()=>{if(zq)zsearch(false)}));
-$('zmore').addEventListener('click',()=>zsearch(true));
-$('zfav').addEventListener('click',()=>{const l=Object.values(favs);zitems=l;zafter=null;$('zmore').hidden=true;$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));drawZ(l,false);$('zstate').textContent=l.length?'Избранное: '+l.length:'В избранном пока пусто. Нажмите «В избранное» у лота.'});
+['zopen','zdesc'].forEach(id=>$(id).addEventListener('change',()=>{if(zq)zsearch()}));
+$('zreg').addEventListener('change',()=>{zregSel=$('zreg').value;store.set('sp-zreg',zregSel);zapply()});
+$('zsort').addEventListener('change',()=>{store.set('sp-zsort',$('zsort').value);zapply()});
+$('zmin').addEventListener('change',zapply);
+$('zmore').addEventListener('click',zpage);
+$('zfav').addEventListener('click',()=>{zall=Object.values(favs);zex=[];$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));zregSel='';zapply();if(!zall.length)$('zstate').textContent='В избранном пока пусто. Нажмите «В избранное» у лота.';else $('zstate').textContent='Избранное: '+zall.length});
 $('zres').addEventListener('click',e=>{const b=e.target.closest('button');const card=e.target.closest('.zl');if(!b||!card)return;const l=zitems.find(x=>String(x.id)===card.dataset.id)||favs[card.dataset.id];if(!l)return;
   if(b.hasAttribute('data-fav')){if(favs[l.id]){delete favs[l.id];b.setAttribute('aria-pressed',false);b.textContent='В избранное'}else{favs[l.id]=l;b.setAttribute('aria-pressed',true);b.textContent='В избранном'}store.set('sp-fav',favs)}
   if(b.hasAttribute('data-ai')){const o=card.querySelector('[data-ans]');busy(b,null,async()=>{const j=await api({mode:'lot',lot:{...l,files:l.files.map(f=>f.name)}});o.hidden=false;o.textContent=j.answer;const w=document.createElement('button');w.className='wa';w.style.marginTop='10px';w.textContent='Отправить в WhatsApp';w.addEventListener('click',()=>wa(l.name+' — '+tg(l.amount)+'\n'+l.portal+'\n\n'+j.answer));o.append(w)})}

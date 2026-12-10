@@ -338,18 +338,18 @@ const ls=store.get('sp-loss');if(ls){$('lT').value=ls.t;$('lP').value=ls.p;$('lX
 ['lT','lP','lC','lX'].forEach(id=>$(id).addEventListener('input',calc));calc();
 
 /* закупки */
-// категории: слова для поиска (как пишут в лотах) и слова-исключения
+// категории: слова для поиска (как пишут в лотах), слова-исключения и, где нужно, обязательные слова
 const CATS=[
  ['ЖБИ','железобетонная,железобетонное,железобетонный,железобетонные,железобетонных,ЖБИ,плиты перекрытия,сваи',''],
- ['Бетон','бетон,бетона,бетонная,бетонные,смесь бетонная,раствор строительный','железобетон,бетоносмес,бетономеш,вибратор,кольц'],
- ['Стальные трубы','труба,трубы,трубы стальные','полиэтилен,пэ ,пнд,пвх,полипропилен,ппр,гофр,канализ,пластик,фанов,металлопласт,асбест,хризотил,водосточ,дренаж,резин,стекл,медн,латун,термоусад,вентиляц,дымоход,кабел,гибк,сифон,слив,трубка,полимер,теплоизол,изоляц'],
+ ['Бетон','бетон,бетона,бетонная,бетонные,смесь,смеси,раствор','железобетон,бетоносмес,бетономеш,вибратор,кольц','бетон,цемент,кладоч'],
+ ['Стальные трубы','труба,трубы,трубы стальные','полиэтилен,пэ ,пнд,пвх,полипропилен,ппр,гофр,канализ,пластик,фанов,металлопласт,асбест,хризотил,водосточ,дренаж,резин,стекл,медн,латун,термоусад,вентиляц,дымоход,кабел,гибк,сифон,слив,трубка,полимер,теплоизол,изоляц,свинц','стал,электросвар,бесшов,водогазопровод,вгп,оцинкован,профильн,нефтегазопровод,газопровод,обсадн'],
  ['Задвижки','задвижка,задвижки,затвор дисковый,затвор,кран шаровый,клапан обратный','бетон,окон,двер,унитаз,смесител,бачк,раковин'],
  ['Арматура','арматура,арматурная,сталь арматурная','запорн,трубопровод,светильн,смесител,сантехн,душев,водоразбор,заливн,бачк,слив,кран'],
  ['Металлопрокат','лист стальной,швеллер,балка,уголок стальной,профиль стальной,металлопрокат,сталь листовая','дерев,брус,клеен']];
 const REG={'10':'Абайская','11':'Акмолинская','15':'Актюбинская','19':'Алматинская','23':'Атырауская','27':'Западно-Казахстанская','31':'Жамбылская','33':'Жетысуская','35':'Карагандинская','39':'Костанайская','43':'Кызылординская','47':'Мангистауская','55':'Павлодарская','59':'Северо-Казахстанская','61':'Туркестанская','62':'Улытауская','63':'Восточно-Казахстанская','71':'Астана','75':'Алматы','79':'Шымкент'};
 const regOf=l=>REG[String(l.kato||'').slice(0,2)]||'Не указан';
 $('pre').innerHTML=CATS.map(([n])=>`<button type="button" data-n="${esc(n)}" aria-pressed="false">${esc(n)}</button>`).join('');
-let zregSel=store.get('sp-zreg')||'',zq='',zex=[],zall=[],zitems=[],zshown=0,favs=store.get('sp-fav')||{};
+let zregSel=store.get('sp-zreg')||'',zq='',zex=[],zinc=[],zall=[],zitems=[],zshown=0,favs=store.get('sp-fav')||{};
 $('zsort').value=store.get('sp-zsort')||'new';
 const tg=n=>Math.round(n||0).toLocaleString('ru-RU')+' ₸';
 const pdt=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]):null};
@@ -366,8 +366,8 @@ function lotCard(l){const[dt,dc]=deadline(l.deadline);const fav=!!favs[l.id];ret
   <div class="out" data-ans hidden></div></article>`}
 // фильтры по уже найденным лотам: регион, сумма, исключения, порядок
 function zapply(){
-  const ex=zex,min=+$('zmin').value||0,reg=zregSel;
-  const base=zall.filter(l=>{const t=((l.name||'')+' '+(l.desc||'')+' ').toLowerCase();return !ex.some(w=>t.includes(w))&&(l.amount||0)>=min});
+  const ex=zex,inc=zinc,min=+$('zmin').value||0,reg=zregSel;
+  const base=zall.filter(l=>{const t=((l.name||'')+' '+(l.desc||'')+' ').toLowerCase();return !ex.some(w=>t.includes(w))&&(!inc.length||inc.some(w=>t.includes(w)))&&(l.amount||0)>=min});
   const cnt={};base.forEach(l=>{const r=regOf(l);cnt[r]=(cnt[r]||0)+1});
   const regs=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b));
   if(reg&&!cnt[reg])regs.push(reg);
@@ -387,7 +387,7 @@ async function zsearch(){
     zall=j.items;zapply();$('zstate').scrollIntoView({behavior:'smooth',block:'start'});
   }catch(e){$('zstate').textContent='Сайт госзакупок сейчас не отвечает. Подождите минуту и нажмите «Найти» ещё раз.'}
 }
-function zcat(n){const c=CATS.find(x=>x[0].toLowerCase()===n.toLowerCase());$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!!c&&x.dataset.n===c[0]));if(c){zq=c[1];zex=c[2]?c[2].split(','):[];$('zq').value=''}else{zq=n;zex=[]}zsearch()}
+function zcat(n){const c=CATS.find(x=>x[0].toLowerCase()===n.toLowerCase());$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',!!c&&x.dataset.n===c[0]));if(c){zq=c[1];zex=c[2]?c[2].split(','):[];zinc=c[3]?c[3].split(','):[];$('zq').value=''}else{zq=n;zex=[];zinc=[]}zsearch()}
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zcat(b.dataset.n)});
 $('zgo').addEventListener('click',()=>{const v=$('zq').value.trim();if(!v){$('zstate').textContent='Напишите, что ищем, или нажмите кнопку выше';return}zcat(v)});
 $('zq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('zgo').click()}});
@@ -396,7 +396,7 @@ $('zreg').addEventListener('change',()=>{zregSel=$('zreg').value;store.set('sp-z
 $('zsort').addEventListener('change',()=>{store.set('sp-zsort',$('zsort').value);zapply()});
 $('zmin').addEventListener('change',zapply);
 $('zmore').addEventListener('click',zpage);
-$('zfav').addEventListener('click',()=>{zall=Object.values(favs);zex=[];$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));zregSel='';zapply();if(!zall.length)$('zstate').textContent='В избранном пока пусто. Нажмите «В избранное» у лота.';else $('zstate').textContent='Избранное: '+zall.length});
+$('zfav').addEventListener('click',()=>{zall=Object.values(favs);zex=[];zinc=[];$('pre').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));zregSel='';zapply();if(!zall.length)$('zstate').textContent='В избранном пока пусто. Нажмите «В избранное» у лота.';else $('zstate').textContent='Избранное: '+zall.length});
 $('zres').addEventListener('click',e=>{const b=e.target.closest('button');const card=e.target.closest('.zl');if(!b||!card)return;const l=zitems.find(x=>String(x.id)===card.dataset.id)||favs[card.dataset.id];if(!l)return;
   if(b.hasAttribute('data-fav')){if(favs[l.id]){delete favs[l.id];b.setAttribute('aria-pressed',false);b.textContent='В избранное'}else{favs[l.id]=l;b.setAttribute('aria-pressed',true);b.textContent='В избранном'}store.set('sp-fav',favs)}
   if(b.hasAttribute('data-ai')){const o=card.querySelector('[data-ans]');busy(b,null,async()=>{const j=await api({mode:'lot',lot:{...l,files:l.files.map(f=>f.name)}});o.hidden=false;o.textContent=j.answer;const w=document.createElement('button');w.className='wa';w.style.marginTop='10px';w.textContent='Отправить в WhatsApp';w.addEventListener('click',()=>wa(l.name+' — '+tg(l.amount)+'\n'+l.portal+'\n\n'+j.answer));o.append(w)})}

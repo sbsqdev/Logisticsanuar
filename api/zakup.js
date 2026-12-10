@@ -26,6 +26,8 @@ async function gql(query, variables) {
   throw last;
 }
 
+// статусы лотов, где ещё идёт приём: 210 опубликован, 220 приём заявок, 230/250/260/280 доработка и допуск, 240 приём ценовых предложений
+const OPEN_STATUS = [210, 220, 230, 240, 250, 260, 280];
 const clean = s => String(s || '').trim().slice(0, 80);
 function shape(l) {
   const tb = l.TrdBuy || {};
@@ -59,7 +61,7 @@ module.exports = async (req, res) => {
       // госзакупки обрывают частые и параллельные запросы: идём по очереди, с паузой и повтором
       const results = [];
       for (const t of terms) for (const fld of fields) {
-        const vars = { f: { [fld]: t }, a: after };
+        const vars = { f: open ? { [fld]: t, refLotStatusId: OPEN_STATUS } : { [fld]: t }, a: after };
         results.push(await gql(query, vars)); await pause(250);
       }
       const now = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); // время Казахстана, UTC+5
@@ -76,6 +78,7 @@ module.exports = async (req, res) => {
         if (after !== undefined || terms.length === 1) { if (pi.hasNextPage) next = pi.lastId; }
       });
       const items = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
+      res.setHeader('Cache-Control', 's-maxage=300, stale-while-revalidate=600');
       return res.status(200).json({ items, total, next: fields.length === 1 ? next : null });
     }
     if (p.mode === 'file') {

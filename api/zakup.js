@@ -39,13 +39,19 @@ module.exports = async (req, res) => {
   if (!process.env.GOSZAKUP_TOKEN) return res.status(500).json({ error: 'Не задан токен госзакупок' });
   try {
     if (p.mode === 'search') {
-      const terms = String(p.q || '').split(',').map(clean).filter(Boolean).slice(0, 6);
+      const terms = String(p.q || '').split(',').map(clean).filter(Boolean).slice(0, 8);
       if (!terms.length) return res.status(400).json({ error: 'Введите, что искать' });
       const open = String(p.open) !== '0';
       const after = terms.length === 1 && p.after ? Number(p.after) : undefined;
       const field = p.where === 'desc' ? 'nameDescriptionRu' : 'nameRu';
       const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:30,after:$a){${LOT_FIELDS}}}`;
-      const results = await Promise.all(terms.map(t => gql(query, { f: { [field]: t, ...(open ? { refLotStatusId: OPEN } : {}) }, a: after })));
+      // госзакупки обрывают параллельные запросы: идём по очереди, с одним повтором
+      const results = [];
+      for (const t of terms) {
+        const vars = { f: { [field]: t, ...(open ? { refLotStatusId: OPEN } : {}) }, a: after };
+        try { results.push(await gql(query, vars)); }
+        catch (e) { await new Promise(r => setTimeout(r, 900)); results.push(await gql(query, vars)); }
+      }
       const map = new Map();
       let total = 0, next = null;
       results.forEach(r => {

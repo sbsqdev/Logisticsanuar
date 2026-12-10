@@ -175,9 +175,9 @@ details[open]>summary::before{transform:rotate(90deg)}
 <section data-view="zakup" hidden>
   <h1>Закупки</h1>
   <div class="pre" id="pre"></div>
-  <div class="two"><input id="zq" type="search" placeholder="Например: арматура А500" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
+  <div class="two"><input id="zq" type="search" placeholder="Например: арматура, швеллер" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
   <label class="chk"><input type="checkbox" id="zopen" checked> Только где ещё принимают заявки</label>
-  <label class="chk"><input type="checkbox" id="zdesc"> Искать и в описании лота</label>
+  <label class="chk"><input type="checkbox" id="zdesc" checked> Искать и в описании лота</label>
   <button id="zfav">Избранное</button>
   <p class="mute" id="zstate" role="status"></p>
   <div id="zres" style="display:grid;gap:14px"></div>
@@ -325,7 +325,7 @@ const ls=store.get('sp-loss');if(ls){$('lT').value=ls.t;$('lP').value=ls.p;$('lX
 ['lT','lP','lC','lX'].forEach(id=>$(id).addEventListener('input',calc));calc();
 
 /* закупки */
-const PRE=[['Трубы','труба'],['Арматура','арматура'],['ЖБИ','железобетон,ЖБИ,плита перекрытия,кольцо колодца'],['Лист стальной','лист стальной,прокат листовой'],['Швеллер, балка','швеллер,балка двутавровая'],['Уголок, профиль','уголок стальной,профиль стальной'],['Металлопрокат','металлопрокат,сталь']];
+const PRE=[['Трубы','труба,трубы'],['Арматура','арматура,арматурная'],['ЖБИ','железобетонная,железобетонное,железобетонный,железобетонные,ЖБИ,плита перекрытия'],['Лист стальной','лист стальной,сталь листовая,прокат листовой'],['Швеллер, балка','швеллер,балка'],['Уголок, профиль','уголок,профиль стальной,труба профильная'],['Металлопрокат','металлопрокат,сталь,стальной']];
 $('pre').innerHTML=PRE.map(([n,q])=>`<button type="button" data-q="${esc(q)}" aria-pressed="false">${esc(n)}</button>`).join('');
 let zq='',zafter=null,zitems=[],favs=store.get('sp-fav')||{};
 const tg=n=>Math.round(n||0).toLocaleString('ru-RU')+' ₸';

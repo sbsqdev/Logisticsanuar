@@ -84,7 +84,12 @@ module.exports = async (req, res) => {
     if (p.mode === 'file') {
       const url = String(p.url || '');
       if (!/^https:\/\/ows\.goszakup\.gov\.kz\/download\//.test(url)) return res.status(400).json({ error: 'Неверная ссылка' });
-      const r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}` } });
+      let r, err;
+      for (let i = 0; i < 4 && !r; i++) {
+        try { r = await fetch(url, { headers: { Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}` }, signal: AbortSignal.timeout(20000) }); }
+        catch (e) { err = e; console.error('goszakup file', i, e.cause && e.cause.code); await pause(700 * (i + 1)); }
+      }
+      if (!r) throw err;
       if (!r.ok) return res.status(r.status).json({ error: 'Файл недоступен: ' + r.status });
       const buf = Buffer.from(await r.arrayBuffer());
       res.setHeader('Content-Type', r.headers.get('content-type') || 'application/pdf');

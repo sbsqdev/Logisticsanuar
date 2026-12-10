@@ -1,7 +1,6 @@
 // Поиск по госзакупкам РК (ows.goszakup.gov.kz v3). Токен только из GOSZAKUP_TOKEN.
 const BASE = 'https://ows.goszakup.gov.kz';
 const H = () => ({ Authorization: `Bearer ${process.env.GOSZAKUP_TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' });
-const OPEN = [210, 220]; // «Опубликован», «Опубликован (прием заявок)»
 
 const LOT_FIELDS = `id lotNumber nameRu descriptionRu count amount customerNameRu customerBin trdBuyId trdBuyNumberAnno
   RefLotsStatus{nameRu} Files{filePath originalName nameRu}
@@ -43,25 +42,32 @@ module.exports = async (req, res) => {
       if (!terms.length) return res.status(400).json({ error: 'Введите, что искать' });
       const open = String(p.open) !== '0';
       const after = terms.length === 1 && p.after ? Number(p.after) : undefined;
-      const field = p.where === 'desc' ? 'nameDescriptionRu' : 'nameRu';
-      const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:30,after:$a){${LOT_FIELDS}}}`;
-      // госзакупки обрывают параллельные запросы: идём по очереди, с одним повтором
+      const fields = p.where === 'desc' ? ['nameRu', 'nameDescriptionRu'] : ['nameRu'];
+      const query = `query($f:LotsFiltersInput,$a:Int){Lots(filter:$f,limit:50,after:$a){${LOT_FIELDS}}}`;
+      // госзакупки обрывают частые и параллельные запросы: идём по очереди, с паузой и повтором
+      const pause = ms => new Promise(r => setTimeout(r, ms));
       const results = [];
-      for (const t of terms) {
-        const vars = { f: { [field]: t, ...(open ? { refLotStatusId: OPEN } : {}) }, a: after };
-        try { results.push(await gql(query, vars)); }
-        catch (e) { await new Promise(r => setTimeout(r, 900)); results.push(await gql(query, vars)); }
+      for (const t of terms) for (const fld of fields) {
+        const vars = { f: { [fld]: t }, a: after };
+        let r = null;
+        for (let i = 0; i < 3 && !r; i++) { try { r = await gql(query, vars); } catch (e) { if (i === 2) throw e; await pause(800 * (i + 1)); } }
+        results.push(r); await pause(250);
       }
+      const now = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 16).replace('T', ' '); // время Казахстана, UTC+5
       const map = new Map();
       let total = 0, next = null;
       results.forEach(r => {
-        (r.data && r.data.Lots || []).forEach(l => map.set(l.id, shape(l)));
+        (r.data && r.data.Lots || []).forEach(l => {
+          const x = shape(l);
+          const closed = /состоял|отмен|расторг|архив/i.test(x.status || '') || (x.deadline && x.deadline.slice(0, 16) < now);
+          if (!open || !closed) map.set(l.id, x);
+        });
         const pi = r.extensions && r.extensions.pageInfo || {};
         total += pi.totalCount || 0;
-        if (terms.length === 1 && pi.hasNextPage) next = pi.lastId;
+        if (after !== undefined || terms.length === 1) { if (pi.hasNextPage) next = pi.lastId; }
       });
       const items = [...map.values()].sort((a, b) => String(b.published).localeCompare(String(a.published)));
-      return res.status(200).json({ items, total, next });
+      return res.status(200).json({ items, total, next: fields.length === 1 ? next : null });
     }
     if (p.mode === 'file') {
       const url = String(p.url || '');

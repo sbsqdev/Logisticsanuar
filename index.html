@@ -177,7 +177,7 @@ details[open]>summary::before{transform:rotate(90deg)}
   <div class="pre" id="pre"></div>
   <div class="two"><input id="zq" type="search" placeholder="Например: арматура, швеллер" aria-label="Что ищем" enterkeyhint="search"><button class="pri" id="zgo">Найти</button></div>
   <label class="chk"><input type="checkbox" id="zopen" checked> Только где ещё принимают заявки</label>
-  <label class="chk"><input type="checkbox" id="zdesc" checked> Искать и в описании лота</label>
+  <label class="chk"><input type="checkbox" id="zdesc"> Искать и в описании лота</label>
   <button id="zfav">Избранное</button>
   <p class="mute" id="zstate" role="status"></p>
   <div id="zres" style="display:grid;gap:14px"></div>
@@ -346,7 +346,7 @@ async function zsearch(append){
   $('zstate').textContent='Ищу…';$('zmore').hidden=true;
   try{const j=await fetch('/api/zakup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'search',code,q:zq,open:$('zopen').checked?1:0,where:$('zdesc').checked?'desc':'name',after:append?zafter:undefined})}).then(async r=>{const x=await r.json().catch(()=>({}));if(!r.ok)throw new Error(x.error||'Ошибка');return x});
     zitems=zitems.concat(j.items);zafter=j.next;drawZ(j.items,append);
-    $('zstate').textContent=zitems.length?`Найдено: ${j.total.toLocaleString('ru-RU')}. Показано ${zitems.length}, новые сверху.`:'Ничего не нашлось. Попробуйте другое слово.';
+    $('zstate').textContent=zitems.length?`Показано ${zitems.length}, новые сверху.`+($('zopen').checked?' Только открытые.':''):($('zopen').checked&&j.next?'Среди последних лотов открытых нет. Нажмите «Показать ещё».':'Ничего не нашлось. Попробуйте другое слово или снимите галочку «Только где ещё принимают заявки».');
     $('zmore').hidden=!zafter;
   }catch(e){$('zstate').textContent=e.message}
 }

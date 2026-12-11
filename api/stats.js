@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
   const start = Date.now(), rows = [];
   let done = false, total = null;
   try {
-    while (Date.now() - start < 240000) {
+    while (Date.now() - start < 40000) {
       const j = await gql(Q, { f: { nameRu: term }, a: after });
       const list = (j.data && j.data.Lots) || [];
       const pi = (j.extensions && j.extensions.pageInfo) || {};

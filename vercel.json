@@ -1,1 +1,1 @@
-{"regions":["fra1"],"functions":{"api/ai.js":{"maxDuration":60},"api/zakup.js":{"maxDuration":60}}}
+{"regions":["fra1"],"functions":{"api/ai.js":{"maxDuration":60},"api/zakup.js":{"maxDuration":60},"api/stats.js":{"maxDuration":300}}}

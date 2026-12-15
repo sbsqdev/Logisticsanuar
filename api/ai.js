@@ -1,6 +1,9 @@
 // Серверная функция: проверяет код доступа и обращается к DeepSeek.
 // Ключ берётся только из переменной окружения DEEPSEEK_API_KEY.
 const seed = require('./_seed.js');
+const demoSeed = require('./_demo.js');
+// Демо-вход по QR-коду: код открытый, данные вымышленные.
+const DEMO_CODE = 'demo';
 
 const RULES = `Ты помощник по контролю поставок металла из Китая в Казахстан (Хоргос → Актау).
 Правила, по которым ты поднимаешь тревогу:
@@ -45,17 +48,19 @@ module.exports = async (req, res) => {
   if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
   // два кода: полный (поставки и закупки) и отдельный только для закупок
   const role = process.env.ACCESS_CODE && b.code === process.env.ACCESS_CODE ? 'full'
-    : process.env.ZAKUP_CODE && b.code === process.env.ZAKUP_CODE ? 'zakup' : null;
+    : process.env.ZAKUP_CODE && b.code === process.env.ZAKUP_CODE ? 'zakup'
+    : b.code === DEMO_CODE ? 'demo' : null;
   if (!role) return res.status(401).json({ error: 'Неверный код доступа' });
   if (role === 'zakup' && b.mode === 'seed') return res.status(200).json({ role });
   if (role === 'zakup' && b.mode !== 'lot') return res.status(403).json({ error: 'С этим кодом доступны только закупки' });
+  if (role === 'demo' && b.mode === 'seed') return res.status(200).json({ ...demoSeed(), role });
   if (b.mode === 'seed') return res.status(200).json({ ...seed, role });
   if (!PROMPTS[b.mode]) return res.status(400).json({ error: 'Неизвестный режим' });
   if (!process.env.DEEPSEEK_API_KEY) return res.status(500).json({ error: 'Не задан ключ DeepSeek на сервере' });
 
   const today = new Date().toISOString().slice(0, 10);
   const ctx = JSON.stringify({ today, registry: b.registry || [], timeline: b.timeline || [] }).slice(0, 40000);
-  const text = String(b.text || '').slice(0, 100000);
+  const text = String(b.text || '').slice(0, role === 'demo' ? 6000 : 100000);
   const user = b.mode === 'extract'
     ? `Сегодня ${today}.\nТекущие данные:\n${ctx}\n\nПереписка:\n${text}`
     : b.mode === 'ask'
@@ -71,7 +76,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         model: 'deepseek-chat',
         temperature: 0.2,
-        max_tokens: b.mode === 'extract' ? 6000 : 1500,
+        max_tokens: b.mode === 'extract' ? (role === 'demo' ? 2500 : 6000) : (role === 'demo' ? 800 : 1500),
         ...(b.mode === 'extract' ? { response_format: { type: 'json_object' } } : {}),
         messages: [{ role: 'system', content: PROMPTS[b.mode] }, { role: 'user', content: user }]
       })

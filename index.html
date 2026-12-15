@@ -110,7 +110,9 @@ body.zonly{padding-bottom:40px}
   <input id="codeIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Код доступа" aria-label="Код доступа">
   <button class="pri" type="submit">Войти</button>
   <div class="err" id="gateErr" role="alert"></div>
+  <a class="link" href="/?demo" style="display:block;margin-top:14px;text-align:center">Посмотреть демо без кода</a>
 </form></div>
+<div id="demoBar" hidden style="background:#fff4d6;border-bottom:2px solid #e0b030;padding:10px 16px;font-size:1rem;text-align:center"><b>Демо-версия.</b> Партии и сроки — пример, не настоящие данные. Поиск лотов госзакупок — настоящий.</div>
 
 <header>
   <p class="mute" id="dateLine"></p>
@@ -238,7 +240,9 @@ addEventListener('hashchange',route);route();
 let fs=store.get('sp-fs')||19;const setFs=v=>{fs=Math.min(28,Math.max(16,v));document.documentElement.style.setProperty('--fs',fs+'px');store.set('sp-fs',fs)};setFs(fs);
 $('aPlus').addEventListener('click',()=>setFs(fs+2));$('aMinus').addEventListener('click',()=>setFs(fs-2));
 
-let code=store.get('sp-code')||'',seed=null,rows=[],timeline=[];
+const DEMO=new URLSearchParams(location.search).has('demo'),RK=DEMO?'sp-rows-demo':'sp-rows-v3';
+let code=DEMO?'demo':store.get('sp-code')||'',seed=null,rows=[],timeline=[];
+if(DEMO)$('demoBar').hidden=false;
 async function api(body){
   const r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,code})});
   const j=await r.json().catch(()=>({error:'Сервер не ответил, попробуйте ещё раз'}));
@@ -246,9 +250,9 @@ async function api(body){
   return j;
 }
 async function login(){
-  try{seed=await api({mode:'seed'});store.set('sp-code',code);$('gate').hidden=true;
+  try{seed=await api({mode:'seed'});if(!DEMO)store.set('sp-code',code);$('gate').hidden=true;
     if(seed.role==='zakup'){document.body.classList.add('zonly');route();return}
-    document.body.classList.remove('zonly');timeline=seed.timeline;rows=store.get('sp-rows-v3')||seed.registry.map(r=>({...r}));render()}
+    document.body.classList.remove('zonly');timeline=seed.timeline;rows=store.get(RK)||seed.registry.map(r=>({...r}));render()}
   catch(e){$('gate').hidden=false;$('gateErr').textContent=code?e.message:''}
 }
 $('gateForm').addEventListener('submit',e=>{e.preventDefault();code=$('codeIn').value.trim();$('gateErr').textContent='Проверяю…';login()});
@@ -256,7 +260,7 @@ $('gateForm').addEventListener('submit',e=>{e.preventDefault();code=$('codeIn').
 function st(r){if(r.fact)return'ok';if(!isDate(r.plan))return'amb';const n=days(r.plan);return n<0?'red':n<=2?'amb':'off'}
 const WORD={ok:'Сделано',amb:'Срочно',red:'Опоздание',off:'Впереди'};
 const tag=s=>`<span class="tag t-${s}">${WORD[s]}</span>`;
-const save=()=>store.set('sp-rows-v3',rows);
+const save=()=>store.set(RK,rows);
 const urgent=()=>rows.map(r=>({...r,s:st(r)})).filter(r=>r.s==='red'||r.s==='amb').sort((a,b)=>(a.s==='red'?0:1)-(b.s==='red'?0:1)||(a.plan||'9').localeCompare(b.plan||'9'));
 
 function renderToday(){
@@ -268,7 +272,7 @@ function renderToday(){
   $('lots').innerHTML=Object.keys(seed.lots).map(lot=>{
     const rs=rows.filter(r=>r.lot===lot),ss=rs.map(st),s=ss.includes('red')?'red':ss.includes('amb')?'amb':'ok';
     let big='',sub='';
-    if(lot==='261770'){big=dn(-days('2026-11-28'));sub='груз ждёт машину в Хоргосе'}
+    if(lot==='261770'){big=dn(-days(seed.waitSince||'2026-11-28'));sub='груз ждёт машину в Хоргосе'}
     else{const k=rs.find(r=>/Бронь/.test(r.stage));if(k){if(k.fact){big='Бронь есть'}else if(isDate(k.plan)){const n=days(k.plan);big=n<0?'Срок прошёл':n===0?'Сегодня':dn(n);sub='на бронь машины'}}}
     return `<article class="card lot"><h2>${esc(LOTNAME[lot])}</h2>${tag(s)}<div class="big">${esc(big)}</div><p class="mute" style="grid-column:1/-1">${esc(sub)}</p>
       <details><summary>Все этапы</summary><ul class="list">${rs.map(r=>`<li>${tag(st(r))}<span>${esc(r.stage)}</span></li>`).join('')}</ul></details></article>`}).join('');

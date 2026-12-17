@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Тендерный ИИ-агент — демо-отчёт: электротехника</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#16202f;--mut:#5d6878;--line:#e2e7ef;--acc:#1557b0;--accs:#e8f0fc;--ok:#137a3e;--oks:#e3f4ea;--mid:#9a6200;--mids:#fdf1dc;--lock:#7a8494}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 60px}
+header{background:#0f2747;color:#fff}header .wrap{padding:28px 16px}
+.tag{display:inline-block;background:#ffffff22;border-radius:20px;padding:3px 10px;font-size:13px;margin-bottom:10px}
+h1{font-size:28px;margin:0 0 6px}header p{margin:0;color:#c9d6ea}
+h2{font-size:20px;margin:30px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:-26px}
+.st{background:var(--card);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px #0001}.st b{display:block;font-size:24px}.st span{color:var(--mut);font-size:13px}
+.query{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:14px;color:var(--mut)}.query b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chip{background:var(--accs);color:var(--acc);border-radius:20px;padding:3px 10px;font-size:13px}
+.lot{background:var(--card);border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 1px 3px #0001;border-left:5px solid var(--acc)}
+.lot.hi{border-left-color:var(--ok)}.lot.md{border-left-color:#d99a1e}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cat{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);font-weight:600}
+.lot h3{margin:4px 0 2px;font-size:17px}.sum{font-size:22px;font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;margin:10px 0;font-size:14px}
+.grid div span{display:block;color:var(--mut);font-size:12px}
+.fit{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}.fit.hi{background:var(--oks);color:var(--ok)}.fit.md{background:var(--mids);color:var(--mid)}
+.ai{background:#f7f9fc;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:8px}.ai b{color:var(--acc)}
+.locked{color:var(--lock);font-size:13px;margin-top:8px}.locked::before{content:"🔒 "}
+a.src{color:var(--acc);font-size:14px;text-decoration:none;font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8;font-size:12px;color:var(--mut)}
+td.n{text-align:right;white-space:nowrap;font-weight:600}.blur{filter:blur(4px);user-select:none}
+.caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.cap{background:var(--card);border-radius:10px;padding:12px 14px;font-size:14px;display:flex;gap:10px}
+.cap .s{flex:none;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;height:fit-content}
+.s.d{background:var(--oks);color:var(--ok)}.s.f{background:#eceff4;color:var(--lock)}
+.cta{background:#0f2747;color:#fff;border-radius:14px;padding:22px;margin-top:30px}.cta h2{margin:0 0 8px}.cta p{color:#c9d6ea;margin:6px 0}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+</style></head><body>
+<header><div class="wrap">
+<div class="tag">Демо-отчёт · 17 декабря 2026</div>
+<h1>Тендерный ИИ-агент</h1>
+<p>Подбор действующих закупок для поставщика электротехнического оборудования. Реальные данные портала госзакупок Казахстана.</p>
+</div></header>
+<div class="wrap">
+<div class="stats">
+<div class="st"><b>42 972</b><span>открытых лотов проверено автоматически</span></div>
+<div class="st"><b>7</b><span>закупок под ваш профиль от 50 млн ₸</span></div>
+<div class="st"><b>1,54 млрд ₸</b><span>общий бюджет найденных закупок</span></div>
+<div class="st"><b>6</b><span>крупных закупок уже в планах на 2027 год</span></div>
+</div>
+<div class="query"><b>Запрос:</b> весь Казахстан · бюджет от 50 млн ₸ · только закупки, где ещё принимают заявки
+<div class="chips"><span class="chip">Трансформаторы и подстанции</span><span class="chip">НКУ, КРУ, КРУЭ, шкафы</span><span class="chip">РЗА и автоматика</span><span class="chip">Кабель и провод</span><span class="chip">Освещение</span><span class="chip">ДГУ</span><span class="chip">Строительство и реконструкция энергообъектов</span></div></div>
+
+<h2>Действующие закупки</h2>
+<div id="lots"></div>
+
+<h2>Планируемые закупки на 2027 год</h2>
+<p style="margin-top:0;color:var(--mut);font-size:14px">Агент находит закупки в планах заказчиков до публикации тендера: есть время подготовить предложение и выйти на заказчика заранее.</p>
+<table><tr><th>Предмет</th><th>Заказчик</th><th>Месяц</th><th style="text-align:right">Бюджет, млн ₸</th></tr>
+<tr><td>Капитальный ремонт и реконструкция энергообъектов</td><td><span class="blur">КГУ «Управление энергетики и ЖКХ»</span></td><td>январь</td><td class="n">2 736</td></tr>
+<tr><td>Техобслуживание сетей наружного освещения</td><td><span class="blur">ГУ «Городской отдел ЖКХ»</span></td><td>сентябрь</td><td class="n">862</td></tr>
+<tr><td>Строительство инженерных сетей</td><td><span class="blur">КГУ «Отдел строительства»</span></td><td>декабрь</td><td class="n">562</td></tr>
+<tr><td>Строительство и прокладка сетей</td><td><span class="blur">КГУ «Городской отдел строительства»</span></td><td>январь</td><td class="n">458</td></tr>
+<tr><td>Ремонт и реконструкция линий электропередачи</td><td><span class="blur">ГУ «Районный отдел ЖКХ»</span></td><td>декабрь</td><td class="n">282</td></tr>
+<tr><td>Монтаж трансформаторов</td><td><span class="blur">АО «Национальная компания»</span></td><td>декабрь</td><td class="n">218</td></tr>
+</table>
+<div class="locked">Названия заказчиков, контакты и история их закупок — в полной версии отчёта</div>
+
+<h2>Что умеет агент</h2>
+<div class="caps" id="caps"></div>
+
+<div class="cta"><h2>Полная версия под вашу компанию</h2>
+<p>Ежедневный мониторинг по вашим направлениям, разбор технических заданий и проектов договоров, история победителей и цен, уведомления и распределение тендеров между менеджерами.</p>
+<p>Стоимость внедрения и обслуживания, а также интеграцию с вашей корпоративной ИИ-системой обсудим отдельно.</p></div>
+
+<p class="note">Источник: портал государственных закупок РК goszakup.gov.kz, данные на 17.12.2026. Бюджеты — плановые суммы заказчиков. Оценка соответствия сделана автоматически по описанию лота и не заменяет проверку документации. В демо-отчёт включены только государственные закупки; площадки Самрук-Казына и промышленных компаний подключаются в полной версии по согласованию.</p>
+</div>
+<script>
+const L=[
+{c:"Кабель и провод",t:"Кабель АПвПуг, напряжение выше 1000 В (8 лотов)",cu:"АО «Астана-РЭК»",r:"Астана",s:52.0,e:"25.12.2026, 16:30",m:"Открытый конкурс",b:18090937,a:"18090937-1",f:"hi",ai:"Прямая поставка кабельной продукции для электросетевой компании — точное совпадение с вашим профилем. Бюджет разбит на 8 лотов: можно подать на часть."},
+{c:"НКУ, КРУ / РЗА",t:"Высоковольтные вакуумные выключатели",cu:"АО «ТЭЦ»",r:"Жамбылская обл.",s:50.0,e:"25.12.2026, 09:00",m:"Открытый конкурс",b:18075526,a:"18075526-1",f:"hi",ai:"Поставка коммутационного оборудования для ТЭЦ. Важно сверить серию и параметры выключателей с техспецификацией и сроки поставки."},
+{c:"Освещение",t:"Декоративно-световое оформление объектов и территорий",cu:"ГУ «Отдел ЖКХ, пассажирского транспорта и автодорог г. Темиртау»",r:"Карагандинская обл.",s:729.9,e:"24.12.2026, 09:00",m:"Открытый конкурс",b:18083042,a:"18067506-2",f:"md",ai:"Самый крупный бюджет в подборке. Это услуга с монтажом, а не только поставка: нужна своя бригада или партнёр-подрядчик. Объявление повторное (-2): первая попытка не состоялась."},
+{c:"Энергообъекты",t:"Ремонт и реконструкция линий электропередачи",cu:"ГУ «Жангалинский районный отдел ЖКХ»",r:"Западно-Казахстанская обл.",s:107.6,e:"28.12.2026, 18:22",m:"Конкурс с рейтингово-балльной системой",b:18097655,a:"18097655-1",f:"md",ai:"Подходит под направление «строительство и реконструкция энергообъектов». Рейтингово-балльная система: баллы дают за опыт аналогичных работ и местное содержание."},
+{c:"Освещение",t:"Строительство систем уличного освещения",cu:"ГУ «Отдел архитектуры, строительства и ЖКХ» района",r:"Абайская обл.",s:113.5,e:"21.12.2026, 09:00",m:"Конкурс с рейтингово-балльной системой",b:18040391,a:"18040391-1",f:"md",ai:"Строительно-монтажные работы: нужна лицензия на СМР. Поставщику светильников и кабеля — участие через подрядчика. Срок подачи близко."},
+{c:"Энергообъекты",t:"Ремонт и реконструкция электрораспределительного оборудования",cu:"ГУ «Аппарат акима города Аягоз»",r:"Абайская обл.",s:83.0,e:"24.12.2026, 09:01",m:"Открытый конкурс",b:18085122,a:"18085122-1",f:"md",ai:"Работы по электрораспределительному оборудованию: можно предложить шкафы и КРУ генподрядчику или участвовать самим при наличии лицензии."},
+{c:"Энергообъекты",t:"Проектно-сметная документация",cu:"ГУ «Управление энергетики и ЖКХ акимата Костанайской области»",r:"Костанайская обл.",s:213.8,e:"22.12.2026, 09:00",m:"Конкурс с рейтингово-балльной системой",b:18094450,a:"18079671-2",f:"md",ai:"Проектирование для управления энергетики. Для поставщика оборудования ценность в другом: по этому проекту позже будут закупать оборудование — стоит выйти на проектировщика заранее."}
+];
+const fit={hi:"Высокое совпадение",md:"Совпадение с условиями"};
+document.getElementById('lots').innerHTML=L.map(l=>`<div class="lot ${l.f}"><div class="top"><div><div class="cat">${l.c} · ${l.r}</div><h3>${l.t}</h3></div><div class="sum">${l.s.toLocaleString('ru-RU',{minimumFractionDigits:1})} млн ₸</div></div>
+<div class="grid"><div><span>Заказчик</span>${l.cu}</div><div><span>Приём заявок до</span>${l.e}</div><div><span>Способ закупки</span>${l.m}</div><div><span>Объявление</span>№ ${l.a}</div></div>
+<span class="fit ${l.f}">${fit[l.f]}</span><div class="ai"><b>Оценка ИИ:</b> ${l.ai}</div>
+<div class="locked">Условия оплаты и поставки, требования к поставщику, риски участия и прошлые победители — в полной версии</div>
+<div style="margin-top:8px"><a class="src" href="https://goszakup.gov.kz/ru/announce/index/${l.b}" target="_blank" rel="noopener">Открыть на портале госзакупок →</a></div></div>`).join('');
+const C=[["d","Мониторинг закупок","В демо — разовый срез всех открытых лотов Казахстана. В полной версии — ежедневно."],["f","Анализ технических заданий и требований","Разбор техспецификации и квалификационных требований каждого лота."],["d","Оценка возможности участия","В демо — по описанию лота. В полной версии — с учётом ваших лицензий и опыта."],["f","Прошлые закупки, победители, конкуренты, цены","Кто выигрывал похожие лоты и по какой цене."],["d","Планируемые закупки до тендера","Поиск в годовых планах заказчиков, см. раздел выше."],["f","Ограничения и риски участия","Сроки поставки, обеспечение, местное содержание, штрафы."],["d","Сравнительные таблицы и рекомендации","Как в этом отчёте; в полной версии — выгрузка в Excel."],["f","Уведомления о новых закупках и изменениях","Сообщение в WhatsApp, Telegram или на почту."],["f","Распределение тендеров между менеджерами","Автоматически по направлению и региону."]];
+document.getElementById('caps').innerHTML=C.map(([s,t,d])=>`<div class="cap"><span class="s ${s}">${s=='d'?'В ДЕМО':'ПОЛНАЯ'}</span><div><b>${t}</b><br><span style="color:var(--mut)">${d}</span></div></div>`).join('');
+</script>
+</body></html>

@@ -41,7 +41,6 @@ function shape(l) {
 }
 module.exports = async (req, res) => {
   const p = { ...(req.query || {}), ...(typeof req.body === 'object' && req.body || {}) };
-  if (!process.env.CN_CODE || p.code !== process.env.CN_CODE) return res.status(401).json({ error: '访问码错误' });
   if (p.mode === 'check') return res.status(200).json({ ok: true });
   try {
     if (p.mode === 'file') {

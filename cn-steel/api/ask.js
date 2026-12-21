@@ -25,7 +25,6 @@ const PROMPTS = {
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   let b = req.body || {}; if (typeof b === 'string') { try { b = JSON.parse(b); } catch { b = {}; } }
-  if (!process.env.CN_CODE || b.code !== process.env.CN_CODE) return res.status(401).json({ error: '访问码错误' });
   const mode = PROMPTS[b.mode] ? b.mode : 'chat';
   const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   const user = mode === 'lot'

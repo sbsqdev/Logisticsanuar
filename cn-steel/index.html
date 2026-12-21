@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>中哈钢材招标助手</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--ink:#162033;--mut:#5d6879;--line:#e1e6ee;--acc:#b3261e;--acc2:#0f3d75;--accs:#fdecea;--ok:#137a3e;--warn:#9a6200}
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",-apple-system,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:15px}
+header{background:linear-gradient(120deg,#0f3d75,#16233f);color:#fff}
+.hd{max-width:1080px;margin:0 auto;padding:22px 16px 0}
+.hd h1{margin:0;font-size:24px}.hd p{margin:4px 0 14px;color:#c8d5ea;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1080px;margin:0 auto;padding:0 12px}
+nav button{background:none;border:0;color:#c8d5ea;font:inherit;font-size:15px;padding:10px 14px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+section{display:none}section.on{display:block}
+h2{font-size:19px;margin:6px 0 10px}h3{font-size:16px;margin:18px 0 8px;color:var(--acc2)}
+.lead{color:var(--mut);margin:0 0 14px;font-size:14px}
+.card{background:var(--card);border-radius:12px;padding:14px 16px;margin:10px 0;box-shadow:0 1px 3px #0001}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button,.btn{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block}
+.chips button[aria-pressed=true]{background:var(--acc2);color:#fff;border-color:var(--acc2)}
+.pri{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{width:100%;min-height:90px}
+.lot .reg{font-size:12px;color:var(--acc2);font-weight:700}.lot b.n{display:block;font-size:16px;margin:3px 0}
+.lot .amt{font-size:20px;font-weight:700;margin:6px 0 2px}.mut{color:var(--mut);font-size:13px}
+.dl{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-top:4px}.dl.r{background:var(--accs);color:var(--acc)}.dl.g{background:#e3f4ea;color:var(--ok)}
+.out{background:#f7f9fc;border-radius:10px;padding:12px 14px;margin-top:10px;white-space:pre-wrap;font-size:14px}
+details{background:var(--card);border-radius:10px;margin:8px 0;box-shadow:0 1px 2px #0001}
+details>summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none}details>summary::before{content:"＋ ";color:var(--acc)}details[open]>summary::before{content:"－ "}
+.qa{padding:0 14px 12px}.ru{color:var(--mut);font-size:13px;font-style:italic;margin:2px 0 6px}
+.qa ul{margin:4px 0 0 18px;padding:0}.qa li{margin:2px 0}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#eef2f8;font-size:13px;color:var(--mut)}
+.tpl .bi{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.tpl .bi{grid-template-columns:1fr}}
+.tpl pre{white-space:pre-wrap;font:inherit;font-size:14px;background:#f7f9fc;border-radius:8px;padding:10px;margin:0}
+.chat .m{border-radius:12px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;font-size:14px}.chat .u{background:#e8f0fc;margin-left:15%}.chat .a{background:#fff;margin-right:8%;box-shadow:0 1px 2px #0001}
+.note{font-size:13px;color:var(--mut);background:#fff8e6;border-radius:10px;padding:10px 12px;margin:10px 0}
+#gate{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9;padding:16px}
+#gate .card{max-width:380px;width:100%;text-align:center}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:.2s;pointer-events:none;z-index:10}
+</style></head><body>
+<div id="gate"><div class="card"><h2>中哈钢材招标助手</h2><p class="mut">请输入访问码</p>
+<form id="gf" class="row" style="justify-content:center"><input id="gc" autocomplete="off" placeholder="访问码"><button class="pri">进入</button></form><p id="ge" class="mut" style="color:var(--acc)"></p></div></div>
+<div class="toast" id="toast"></div>
+<header><div class="hd"><h1>中哈钢材招标助手</h1><p>为中国钢厂对接哈萨克斯坦买方：实时招标标段 · 常见问题模板 · 标准对照 · 双语沟通模板 · AI 助手</p></div>
+<nav role="tablist" id="nav">
+<button data-t="lots" aria-selected="true">招标机会</button><button data-t="buyer">买方常问</button><button data-t="supplier">厂家常问</button><button data-t="std">标准对照</button><button data-t="tpl">沟通模板</button><button data-t="ai">AI 助手</button>
+</nav></header>
+<main>
+
+<section id="lots" class="on">
+<h2>哈萨克斯坦政府采购：正在招标的钢材标段</h2>
+<p class="lead">数据实时来自哈萨克斯坦政府采购网 goszakup.gov.kz，只显示仍在接受投标的标段。标段原文为俄语，点击"AI 分析"可获得中文翻译和投标建议。</p>
+<div class="chips" id="cats">
+<button data-c="pipe">钢管</button><button data-c="rebar">钢筋</button><button data-c="sheet">钢板 / 卷板</button><button data-c="shape">型钢 / 线材</button><button data-c="struct">钢结构</button><button data-c="valve">阀门</button></div>
+<form id="qf" class="row"><input id="q" placeholder="或输入俄语关键词，如 швеллер, лист 09Г2С" style="flex:1;min-width:220px"><button class="pri">搜索</button></form>
+<div class="row" style="margin-top:8px"><select id="reg"><option value="">全部地区</option></select><select id="sort"><option value="amt">金额从高到低</option><option value="dl">截止日期最近</option></select><span class="mut" id="st"></span></div>
+<div id="res"></div>
+</section>
+
+<section id="buyer">
+<h2>哈萨克斯坦买方最常问的问题</h2>
+<p class="lead">买方（政府单位、国企、承包商）在询价和招标中通常会问这些问题。每条附俄语原话和建议回答要点，便于提前准备资料、快速回复。</p>
+<div id="bq"></div>
+</section>
+
+<section id="supplier">
+<h2>中国厂家需要向买方确认的问题</h2>
+<p class="lead">报价和投标前把这些问题问清楚，可以避免返工、延期和罚款。每条附俄语问法，可直接复制发给买方。</p>
+<div id="sq"></div>
+</section>
+
+<section id="std">
+<h2>常用钢材标准对照（中国 GB · 俄罗斯/欧亚 ГОСТ · 欧洲 EN）</h2>
+<div class="note">本表为大致对应关系，仅供参考。化学成分、力学性能、冲击温度和公差可能不同，投标前请以招标技术规格和合同为准，必要时提供对比检测报告。</div>
+<table><tr><th>产品</th><th>中国 GB</th><th>ГОСТ / СТ РК</th><th>EN / 其他</th><th>注意</th></tr>
+<tr><td>普通碳素结构钢</td><td>Q235B (GB/T 700)</td><td>Ст3сп / Ст3пс (ГОСТ 380, ГОСТ 535)</td><td>S235JR (EN 10025-2)</td><td>Ст3сп 为镇静钢，确认脱氧方式</td></tr>
+<tr><td>低合金高强度钢</td><td>Q355B (GB/T 1591，旧 Q345B)</td><td>09Г2С (ГОСТ 19281)</td><td>S355JR</td><td>09Г2С 常要求 −40 °C 冲击</td></tr>
+<tr><td>正火低温韧性钢</td><td>Q355NE (−40 °C) / Q355NF (−60 °C)</td><td>09Г2С-15 等（ГОСТ 19281 按冲击类别）</td><td>S355NL (−50 °C, EN 10025-3)</td><td>要求 −50 °C 时 Q355NE 不够，需 Q355NF 或按 EN 供货</td></tr>
+<tr><td>热轧钢板尺寸公差</td><td>GB/T 709</td><td>ГОСТ 19903</td><td>EN 10029</td><td>常见规格 2×6 m、2×8 m，核对厚度公差等级</td></tr>
+<tr><td>螺纹钢筋</td><td>HRB400E / HRB500E (GB/T 1499.2)</td><td>А500С (ГОСТ 34028), А400</td><td>B500B / B500C</td><td>哈方常要求可焊 А500С，注意肋形</td></tr>
+<tr><td>焊接钢管</td><td>GB/T 3091, GB/T 13793</td><td>ГОСТ 10704 / 10705, ГОСТ 3262 (水煤气管)</td><td>EN 10219 / EN 10217</td><td>核对外径壁厚系列，哈方常用 ГОСТ 10704 规格表</td></tr>
+<tr><td>无缝钢管</td><td>GB/T 8163, GB/T 8162</td><td>ГОСТ 8732 / 8731</td><td>EN 10210 / EN 10216</td><td>钢号常为 ст.20、09Г2С</td></tr>
+<tr><td>管线管 / 油井管</td><td>GB/T 9711 / GB/T 19830</td><td>ГОСТ 20295, ГОСТ 31446 (НКТ/套管)</td><td>API 5L / API 5CT</td><td>石油公司多在自有平台采购</td></tr>
+<tr><td>槽钢</td><td>GB/T 707</td><td>ГОСТ 8240</td><td>EN 10279 (UPN)</td><td>型号编号不同，按尺寸对照</td></tr>
+<tr><td>H 型钢 / 工字钢</td><td>GB/T 11263, GB/T 706</td><td>ГОСТ 57837, ГОСТ 8239, СТО АСЧМ 20-93</td><td>EN 10365 (HEA/HEB/IPE)</td><td>截面系列不同，需逐项对照</td></tr>
+<tr><td>角钢</td><td>GB/T 706</td><td>ГОСТ 8509 (等边), ГОСТ 8510</td><td>EN 10056</td><td></td></tr>
+<tr><td>闸阀</td><td>GB/T 12234</td><td>ГОСТ 5762, ГОСТ 12.2.063</td><td>EN 1984 / API 600</td><td>核对压力等级 PN 和连接法兰标准 (ГОСТ 33259)</td></tr>
+<tr><td>质量证明书</td><td>GB/T 18253</td><td>—</td><td>EN 10204 3.1 / 3.2</td><td>哈方通常要求 3.1 原件和俄文译本</td></tr>
+</table>
+</section>
+
+<section id="tpl">
+<h2>双语沟通模板（中文 + 俄文）</h2>
+<p class="lead">把 [方括号] 里的内容替换成实际信息即可发送。俄文版本可直接复制到微信、WhatsApp 或邮件。</p>
+<div id="tp"></div>
+</section>
+
+<section id="ai">
+<h2>AI 助手</h2>
+<p class="lead">用中文提问：标段解读、标准对照、单证要求、给买方的回复。需要发给哈方的文字会同时给出中文和俄文。订舱、付款和允许装货由人确认。</p>
+<div class="chips" id="quick">
+<button>哈萨克斯坦政府采购中，外国钢厂可以直接投标吗？需要什么条件？</button>
+<button>买方要求 S355NL、−50 °C 冲击、钢板 2×8 米，我们用什么牌号报价？</button>
+<button>发往阿拉木图的钢材，经霍尔果斯铁路运输需要哪些俄文单证？</button>
+<button>帮我起草延期通知：原定 [日期] 发货，因 [原因] 推迟到 [新日期]。</button></div>
+<div class="chat" id="chat"></div>
+<form id="af"><textarea id="aq" placeholder="输入问题……"></textarea><div class="row" style="margin-top:8px"><button class="pri">发送</button><button type="button" class="btn" id="aclr">清空对话</button></div></form>
+</section>
+
+<p class="mut" style="margin-top:30px">数据来源：哈萨克斯坦政府采购网 goszakup.gov.kz。金额为采购方预算（坚戈 ₸）。AI 回答仅供参考，投标以招标文件和合同为准。</p>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let code=localStorage.getItem('cn-code')||'';
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)}
+function copy(t){navigator.clipboard.writeText(t).then(()=>toast('已复制'),()=>toast('复制失败'))}
+// 访问码
+async function enter(c){const r=await fetch('/api/lots?mode=check&code='+encodeURIComponent(c));if(r.status===401){$('ge').textContent='访问码错误';return}code=c;localStorage.setItem('cn-code',c);$('gate').style.display='none'}
+$('gf').onsubmit=e=>{e.preventDefault();enter($('gc').value.trim())};
+if(code)enter(code);
+// 标签页
+$('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('nav').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))};
+
+// ===== 招标机会 =====
+const REG={'10':'阿拜州','11':'阿克莫拉州','15':'阿克托别州','19':'阿拉木图州','23':'阿特劳州','27':'西哈萨克斯坦州','31':'江布尔州','33':'杰特苏州','35':'卡拉干达州','39':'科斯塔奈州','43':'克孜勒奥尔达州','47':'曼格斯套州','55':'巴甫洛达尔州','59':'北哈萨克斯坦州','61':'突厥斯坦州','62':'乌勒套州','63':'东哈萨克斯坦州','71':'阿斯塔纳市','75':'阿拉木图市','79':'奇姆肯特市'};
+const regOf=l=>REG[String(l.kato).slice(0,2)]||'地区未注明';
+let items=[];
+const money=n=>Math.round(n).toLocaleString('zh-CN')+' ₸';
+function dl(s){if(!s)return['截止日期未注明',''];const d=new Date(s.replace(' ','T')+'+05:00');const days=Math.ceil((d-Date.now())/864e5);return['投标截止 '+s.slice(0,16)+'（阿斯塔纳时间）· 还剩 '+Math.max(days,0)+' 天',days<=3?'r':'g']}
+async function search(params){$('st').textContent='正在查询，约 10–30 秒……';$('res').innerHTML='';
+  try{const r=await fetch('/api/lots?'+new URLSearchParams({...params,code}));const j=await r.json();if(!r.ok)throw new Error(j.error);items=j.items;
+    const regs=[...new Set(items.map(regOf))].sort();$('reg').innerHTML='<option value="">全部地区（'+items.length+'）</option>'+regs.map(x=>`<option>${esc(x)}</option>`).join('');
+    $('st').textContent='找到 '+items.length+' 个开放标段 · 数据时间 '+j.asOf;render()}
+  catch(e){$('st').textContent=e.message||'查询失败，请稍后重试'}}
+function render(){let a=items.filter(l=>!$('reg').value||regOf(l)===$('reg').value);
+  a=a.sort($('sort').value==='dl'?(x,y)=>String(x.deadline).localeCompare(String(y.deadline)):(x,y)=>y.amount-x.amount);
+  $('res').innerHTML=a.slice(0,60).map((l,i)=>{const[t,c]=dl(l.deadline);return `<article class="card lot" data-i="${items.indexOf(l)}">
+  <span class="reg">${esc(regOf(l))}</span><b class="n">${esc(l.name)}</b>${l.desc?`<span class="mut">${esc(l.desc)}</span>`:''}
+  <div class="amt">${money(l.amount)}</div><span class="mut">数量：${esc(l.count)} · ${esc(l.method||'')} · 公告号 ${esc(l.anno)}</span><br><span class="dl ${c}">${esc(t)}</span>
+  <details style="box-shadow:none;margin:8px 0 0"><summary style="padding:6px 0">招标文件（${l.files.length}）</summary><ul style="margin:0 0 6px 18px">${l.files.map(f=>`<li><a target="_blank" rel="noopener" href="/api/lots?mode=file&code=${encodeURIComponent(code)}&name=${encodeURIComponent(f.file||'doc.pdf')}&url=${encodeURIComponent(f.url)}">${esc(f.name)}</a></li>`).join('')||'<li class="mut">无文件</li>'}</ul></details>
+  <div class="row" style="margin-top:8px"><button class="pri" data-ai>AI 分析（中文）</button><a class="btn" target="_blank" rel="noopener" href="${esc(l.portal)}">打开原网页</a></div><div class="out" hidden></div></article>`}).join('')||'<p class="mut">没有符合条件的标段。</p>'}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));search({cat:b.dataset.c})};
+$('qf').onsubmit=e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;$('cats').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));search({q})};
+$('reg').onchange=render;$('sort').onchange=render;
+$('res').onclick=async e=>{if(!e.target.matches('[data-ai]'))return;const card=e.target.closest('.lot'),l=items[card.dataset.i],o=card.querySelector('.out');o.hidden=false;o.textContent='AI 正在分析……';
+  try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,mode:'lot',lot:{名称:l.name,描述:l.desc,数量:l.count,预算坚戈:l.amount,采购方:l.customer,地区:regOf(l),截止:l.deadline,方式:l.method,文件:l.files.map(f=>f.name)}})});const j=await r.json();o.textContent=r.ok?j.answer:j.error}catch{o.textContent='AI 服务暂时无法连接'}};
+
+// ===== 买方常问 =====
+const BQ=[
+['价格与报价',[
+['能否报 DAP 阿拉木图 / 霍尔果斯的含税价格？价格有效期多久？','Можете дать цену DAP Алматы / Хоргос с НДС? Сколько действует предложение?',['明确 Incoterms（EXW/FCA/CPT/DAP）和交货地点','说明是否含哈萨克斯坦增值税、关税和清关费，谁承担','给出报价有效期（政府采购常要求覆盖整个评标期）','汇率条款：人民币、美元还是坚戈计价']],
+['价格是按理论重量还是实际过磅？','Цена за теоретический или фактический вес?',['写清计重方式和允许的重量偏差','钢筋、型钢常按理论重量，钢板按实际过磅，须提前约定']],
+['大批量或长期合同有没有折扣？','Есть ли скидка за объём или долгосрочный договор?',['给出数量阶梯价','可提出年度框架协议']]]],
+['质量与标准',[
+['产品是否符合 ГОСТ / СТ РК？能否按 ГОСТ 生产？','Продукция соответствует ГОСТ / СТ РК? Можете производить по ГОСТ?',['列出对应的 GB 和 ГОСТ 标准（见"标准对照"）','说明能否按 ГОСТ 直接生产或双标准认证','提供以往对哈/俄出口记录']],
+['钢板能否保证 −40 °C / −50 °C 冲击功？','Гарантируете ударную вязкость при −40 / −50 °C?',['说明牌号（如 Q355NE/NF 或 S355NL）和试验温度','质量证明书中列出冲击试验结果','可接受第三方见证试验']],
+['能否供应 2×8 米钢板等非标尺寸？','Можете поставить лист 2×8 м и другие нестандартные размеры?',['确认轧机宽度和定尺能力','说明非标尺寸的加价和交货期']],
+['是否提供 EN 10204 3.1 质量证明书原件？','Предоставите сертификат качества EN 10204 3.1 (оригинал)?',['每批随货提供 3.1 证书','提前发扫描件，并准备俄文译本']]]],
+['认证与单证',[
+['是否同意 Bureau Veritas / SGS 第三方检验？谁付费？','Согласны на инспекцию Bureau Veritas / SGS? Кто оплачивает?',['从签合同起就把检验写入生产计划','明确检验时间、地点和费用承担方','检验报告是允许装货的前提']],
+['能提供哪些单证？是否有俄文版？','Какие документы предоставите? Есть ли на русском?',['发票、装箱单、质量证明书、原产地证','运单：公路 CMR，铁路 СМГС','重要单证附俄文译本']],
+['是否需要欧亚经济联盟 (EAC) 合格证明？','Нужен ли сертификат / декларация ЕАЭС (EAC)?',['取决于具体产品是否属于技术法规范围','向买方或报关行确认，不要自行假设']]]],
+['交货与物流',[
+['生产周期多长？最快什么时候到哈萨克斯坦？','Срок производства? Когда самое раннее поставка в Казахстан?',['分开写：生产、检验、运输、清关各需几天','给出到货日期区间，不要只给一个乐观日期']],
+['走铁路还是公路？在霍尔果斯要等多久？','Ж/д или авто? Сколько ожидание на Хоргосе?',['说明运输方式和口岸','预留口岸等待时间，旺季可能更长']],
+['如果延期怎么办？','Что будет при задержке поставки?',['一旦有延期风险，立即通知：原因、新日期、备选方案','政府采购合同通常对逾期有罚款，按合同草案核对']]]],
+['付款与合同',[
+['付款方式？能否接受部分预付或信用证？','Условия оплаты? Возможна частичная предоплата или аккредитив?',['政府采购常为到货验收后付款，预付有限，请看合同草案','考虑信用证或出口信用保险控制风险']],
+['合同用什么语言？适用哪国法律？','На каком языке договор? Какое право применяется?',['政府采购合同为俄语/哈萨克语，适用哈萨克斯坦法律','签字前请专业人士审阅中文译本']]]],
+['招标流程',[
+['外国公司怎样参加 goszakup 投标？','Как иностранной компании участвовать в тендере на goszakup?',['需在门户注册并取得电子数字签名 (ЭЦП)，或通过哈萨克斯坦合作伙伴/代理投标','提前准备公司文件的俄文公证译本']],
+['投标保证金和履约保证金是多少？','Какое обеспечение заявки и исполнения договора?',['具体比例以招标文件为准','可用银行保函或保证金，提前与银行沟通']],
+['本地含量会不会影响评标？','Влияет ли казахстанское содержание на оценку?',['部分招标对本地产品有优惠','可考虑与当地加工或经销商合作']]]]
+];
+// ===== 厂家常问 =====
+const SQ=[
+['技术要求',[
+['请确认钢种、标准和是否接受等效替代（如 Q355 代替 09Г2С）。','Подтвердите марку стали и стандарт. Допускается ли аналог (например, Q355 вместо 09Г2С)?',['等效替代必须得到书面同意，否则可能被拒收']],
+['请提供每个规格的数量、长度和公差要求。','Укажите количество по каждому размеру, длину и допуски.',['数量按规格逐项列出，避免整批理解偏差']],
+['是否要求冲击试验？试验温度和取样方向？','Требуются ли испытания на ударный изгиб? Температура и направление образцов?',['低温要求直接影响牌号和价格']],
+['包装、标记和打印内容有什么要求？是否需要俄文标签？','Требования к упаковке и маркировке? Нужны ли ярлыки на русском?',['提前确认，避免到货后返工']]]],
+['交货与检验',[
+['交货条款和具体交货地址？由谁办理清关？','Условия поставки (Incoterms) и точный адрес? Кто занимается растаможкой?',['交货地写到具体仓库或工地']],
+['最晚到货日期是哪天？是否允许分批交货？','Крайний срок поставки? Допускается ли поставка партиями?',['分批交货可以降低整批延期风险']],
+['由哪家机构检验？在工厂还是到货后检验？','Какая организация проводит инспекцию? На заводе или после поставки?',['工厂检验需预约，至少提前一到两周']],
+['仓库/收货地点是否已确认？谁负责书面确认？','Склад / место приёмки подтверждены? Кто подтверждает письменно?',['没有书面确认的收货地点，不要发车']]]],
+['付款与商务',[
+['付款条件和期限？是否有预付款？','Условия и срок оплаты? Есть ли аванс?',['把付款节点写入合同，与交货节点对应']],
+['价格中是否包含增值税、关税和运费？','Цена включает НДС, пошлины и доставку?',['避免报价口径不一致']],
+['最终由谁签字确认订单和价格？','Кто окончательно утверждает заказ и цену?',['确认决策人，避免反复']]]],
+['沟通',[
+['日常对接人是谁？用什么方式联系？多久回复？','Кто контактное лицо? Какой канал связи? Срок ответа?',['约定固定的对接人和回复时限，例如 24 小时内']],
+['如果生产或运输出现问题，希望多早被通知？','Как быстро сообщать о проблемах в производстве или доставке?',['约定：发现风险当天通知，附原因、新日期和备选方案']]]]
+];
+const qa=list=>list.map(([g,qs])=>`<h3>${esc(g)}</h3>`+qs.map(([zh,ru,pts])=>`<details><summary>${esc(zh)}</summary><div class="qa"><div class="ru">${esc(ru)}</div><b style="font-size:13px">建议要点：</b><ul>${pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="row" style="margin-top:8px"><button class="btn" data-copy="${esc(ru)}">复制俄文问题</button><button class="btn" data-ask="${esc(zh)}">问 AI</button></div></div></details>`).join('')).join('');
+$('bq').innerHTML=qa(BQ);$('sq').innerHTML=qa(SQ);
+
+// ===== 沟通模板 =====
+const TP=[
+['报价','您好！感谢询价。我司可供应 [产品、牌号、标准]，数量 [吨]。\n价格：[单价] /吨，[DAP 阿拉木图]，[含/不含] 增值税。\n生产周期 [天]，运输约 [天]，预计到货 [日期范围]。\n随货提供 EN 10204 3.1 质量证明书及俄文译本。报价有效期至 [日期]。','Здравствуйте! Благодарим за запрос. Мы можем поставить [продукция, марка, стандарт], объём [т].\nЦена: [цена] за тонну, [DAP Алматы], [с/без] НДС.\nСрок производства [дней], доставка около [дней], ориентировочная поставка [период].\nК каждой партии прилагается сертификат качества EN 10204 3.1 с переводом на русский язык. Предложение действительно до [дата].'],
+['澄清技术要求','您好！为准确报价，请确认以下事项：\n1. 钢种和标准是否允许等效替代 [我方牌号]；\n2. 各规格数量和长度；\n3. 冲击试验温度；\n4. 交货地址和最晚到货日期。\n谢谢！','Здравствуйте! Для точного предложения просим подтвердить:\n1. Допускается ли аналог марки стали — [наша марка];\n2. Количество и длину по каждому размеру;\n3. Температуру испытаний на ударный изгиб;\n4. Адрес поставки и крайний срок.\nСпасибо!'],
+['延期通知','您好！关于订单 [编号]：原定 [日期] 发货，因 [原因] 预计推迟到 [新日期]。\n我们已采取：[措施]。备选方案：[方案、价格、时间]。\n请在 [日期] 前确认选择哪个方案。给您带来不便，深表歉意。','Здравствуйте! По заказу [номер]: отгрузка, запланированная на [дата], ожидается [новая дата] по причине: [причина].\nМы уже приняли меры: [меры]. Резервный вариант: [вариант, цена, срок].\nПросим до [дата] подтвердить, какой вариант выбираете. Приносим извинения за неудобства.'],
+['预约第三方检验','您好！订单 [编号] 预计 [日期] 完成生产。请安排 [Bureau Veritas / SGS] 于 [日期] 在 [工厂地址] 进行检验。\n检验内容：[尺寸、化学成分、力学性能、冲击试验]。检验报告合格后安排装车。','Здравствуйте! Производство по заказу [номер] завершится ориентировочно [дата]. Просим организовать инспекцию [Bureau Veritas / SGS] [дата] по адресу [адрес завода].\nОбъём проверки: [размеры, химсостав, механические свойства, ударный изгиб]. Отгрузка — после положительного отчёта.'],
+['发货通知','您好！订单 [编号] 已于 [日期] 发货：[车号/车皮号]，数量 [吨/件]，经 [口岸] 运往 [地点]，预计 [日期] 到达。\n随附：发票、装箱单、质量证明书、[CMR/СМГС]、原产地证。','Здравствуйте! Заказ [номер] отгружен [дата]: [номер машины/вагона], объём [т/шт], через [пункт пропуска] до [место], ориентировочное прибытие [дата].\nПрилагаем: счёт-фактуру, упаковочный лист, сертификат качества, [CMR/СМГС], сертификат происхождения.'],
+['付款提醒','您好！根据合同 [编号]，货物已于 [日期] 验收，款项 [金额] 应于 [日期] 支付。请确认付款安排。谢谢！','Здравствуйте! Согласно договору [номер], товар принят [дата], оплата [сумма] должна поступить до [дата]. Просим подтвердить сроки оплаты. Спасибо!']
+];
+$('tp').innerHTML=TP.map(([t,zh,ru])=>`<div class="card tpl"><b>${esc(t)}</b><div class="bi" style="margin-top:8px"><div><span class="mut">中文</span><pre>${esc(zh)}</pre><button class="btn" style="margin-top:6px" data-copy="${esc(zh)}">复制中文</button></div><div><span class="mut">Русский</span><pre>${esc(ru)}</pre><button class="btn" style="margin-top:6px" data-copy="${esc(ru)}">复制俄文</button></div></div></div>`).join('');
+
+// ===== AI 助手 =====
+let hist=[];
+function show(){$('chat').innerHTML=hist.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('')}
+async function ask(q){hist.push({role:'user',content:q});hist.push({role:'assistant',content:'思考中……'});show();
+  try{const r=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,mode:/起草|草拟|通知|回复/.test(q)?'reply':'chat',question:q,history:hist.slice(0,-2)})});const j=await r.json();hist[hist.length-1].content=r.ok?j.answer:j.error}
+  catch{hist[hist.length-1].content='AI 服务暂时无法连接'}show()}
+$('af').onsubmit=e=>{e.preventDefault();const q=$('aq').value.trim();if(q){$('aq').value='';ask(q)}};
+$('aclr').onclick=()=>{hist=[];show()};
+$('quick').onclick=e=>{const b=e.target.closest('button');if(b)$('aq').value=b.textContent,$('aq').focus()};
+document.body.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)copy(c.dataset.copy);const a=e.target.closest('[data-ask]');if(a){document.querySelector('[data-t=ai]').click();$('aq').value=a.dataset.ask;$('aq').focus()}});
+</script>
+</body></html>

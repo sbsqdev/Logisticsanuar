@@ -50,7 +50,7 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 <h2>哈萨克斯坦政府采购：正在招标的钢材标段</h2>
 <p class="lead">数据实时来自哈萨克斯坦政府采购网 goszakup.gov.kz，只显示仍在接受投标的标段。标段原文为俄语，点击"AI 分析"可获得中文翻译和投标建议。</p>
 <div class="chips" id="cats">
-<button data-c="pipe">钢管</button><button data-c="rebar">钢筋</button><button data-c="sheet">钢板 / 卷板</button><button data-c="shape">型钢 / 线材</button><button data-c="struct">钢结构</button><button data-c="valve">阀门</button></div>
+<button data-c="pipe">钢管</button><button data-c="rebar">钢筋</button><button data-c="sheet">钢板 / 卷板</button><button data-c="shape">型钢</button><button data-c="wire">线材 / 钢丝 / 钢筋网</button><button data-c="galv">镀锌板 / 压型板</button><button data-c="struct">钢结构</button></div>
 <form id="qf" class="row"><input id="q" placeholder="或输入俄语关键词，如 швеллер, лист 09Г2С" style="flex:1;min-width:220px"><button class="pri">搜索</button></form>
 <div class="row" style="margin-top:8px"><select id="reg"><option value="">全部地区</option></select><select id="sort"><option value="amt">金额从高到低</option><option value="dl">截止日期最近</option></select><span class="mut" id="st"></span></div>
 <div id="res"></div>
@@ -83,7 +83,8 @@ th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 <tr><td>槽钢</td><td>GB/T 707</td><td>ГОСТ 8240</td><td>EN 10279 (UPN)</td><td>型号编号不同，按尺寸对照</td></tr>
 <tr><td>H 型钢 / 工字钢</td><td>GB/T 11263, GB/T 706</td><td>ГОСТ 57837, ГОСТ 8239, СТО АСЧМ 20-93</td><td>EN 10365 (HEA/HEB/IPE)</td><td>截面系列不同，需逐项对照</td></tr>
 <tr><td>角钢</td><td>GB/T 706</td><td>ГОСТ 8509 (等边), ГОСТ 8510</td><td>EN 10056</td><td></td></tr>
-<tr><td>闸阀</td><td>GB/T 12234</td><td>ГОСТ 5762, ГОСТ 12.2.063</td><td>EN 1984 / API 600</td><td>核对压力等级 PN 和连接法兰标准 (ГОСТ 33259)</td></tr>
+<tr><td>热镀锌钢板</td><td>GB/T 2518 (DX51D+Z)</td><td>ГОСТ 14918, ГОСТ Р 52246</td><td>EN 10346</td><td>核对锌层重量 (г/м²)</td></tr>
+<tr><td>低碳钢丝 / 盘条</td><td>GB/T 343, GB/T 701</td><td>ГОСТ 3282, ГОСТ 30136</td><td>EN 10016</td><td>核对直径公差和是否镀锌</td></tr>
 <tr><td>质量证明书</td><td>GB/T 18253</td><td>—</td><td>EN 10204 3.1 / 3.2</td><td>哈方通常要求 3.1 原件和俄文译本</td></tr>
 </table>
 </section>

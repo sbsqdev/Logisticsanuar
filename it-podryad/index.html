@@ -41,24 +41,33 @@ input[type=number]{display:block;width:100%;min-height:48px;margin-top:4px;paddi
 .wide{grid-column:1/-1}input[type=range]{display:block;width:100%;height:44px;accent-color:#c91d11}
 .out{background:#c91d11;color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:center}
 .out strong{font:700 clamp(34px,5vw,54px)/1.05 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.out p{margin:14px 0 0}
+.sum{background:#c91d11;color:#fff;padding:28px;display:grid;gap:12px}.sum strong{font:700 clamp(36px,5vw,56px)/1.05 "Inter Tight",sans-serif}
+.calc[hidden]{display:none}.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button{min-height:48px;padding:8px 18px;font:600 16px Inter,sans-serif;border:1px solid var(--ink);border-radius:6px;background:none;color:var(--ink);cursor:pointer}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:grid;grid-template-columns:210px 1fr 90px;gap:14px;align-items:center;padding:9px 0}.bar{height:20px;background:var(--card);position:relative}.bar i{position:absolute;top:0;bottom:0;background:var(--red)}.row b{text-align:right;white-space:nowrap}
 .in-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}.in-list p{margin:0;color:var(--mut)}
 .price{font:700 clamp(52px,8vw,88px)/1 "Inter Tight",sans-serif;margin-bottom:22px}
 ol{margin:0;padding:0;list-style:none;counter-reset:s}ol li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;padding:16px 0;border-top:1px solid var(--line)}ol li::before{content:counter(s);font:700 24px/1.2 "Inter Tight",sans-serif;color:var(--red)}ol p{margin:0}
 .draft{background:#ffe14d;color:#111;padding:14px 16px;font-weight:600;margin-top:16px}
 details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:14px 0}
 footer{font-size:15px;padding-block:32px}
-@media(max-width:760px){.two,.said,.calc,.in-list,.fix li{grid-template-columns:minmax(0,1fr)}.btn{width:100%}.in{padding:20px 16px}}
+@media(max-width:760px){.row{grid-template-columns:1fr auto}.bar{grid-column:1/-1;grid-row:2}.two,.said,.calc,.in-list,.fix li{grid-template-columns:minmax(0,1fr)}.btn{width:100%}.in{padding:20px 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
 <header><div class="two"><div>
 <h1>Нас кидали на IT-проектах. Поэтому мы научились брать деньги правильно</h1>
 <p class="lead">Мы начинали работу под честное слово и ставили цену на глаз. Потом разобрали, где теряются деньги, и собрали порядок: как проверить клиента, посчитать цену, показать оффер и подписать договор.</p>
-<p>Сначала прочитайте, в чём была ошибка, и бесплатно посчитайте свой проект.</p>
+<p><b>Для кого:</b> фрилансеры, разработчики, SMM и видео, небольшие IT-команды. Особенно если вы только начинаете и клиент давит на то, что вы молодые.</p>
 <a class="btn" href="#calc">Посчитать свою цену</a></div>
 <div class="paper"><b>Договор, на котором теряют деньги</b><i></i><i style="width:80%"></i><div class="hole">Аванса нет</div><i></i><div class="hole">Непонятно, когда работа принята</div><i style="width:90%"></i><div class="hole">Правки бесплатные</div><i></i><div class="hole">Код отдан до оплаты</div><i style="width:55%"></i></div>
 </div></header>
 
-<section class="white"><h2>Вам уже говорили такое?</h2>
+<section class="white"><div class="two" style="align-items:start"><div><h2>«Будете зарабатывать с продаж»</h2>
+<p>К нам пришла клиника. Взрослый мужчина хотел автоматизацию и говорил: будете зарабатывать с продаж.</p>
+<p>Ещё он хотел 90 рилсов за 10 000 и давил на то, что мы молодые и неопытные.</p>
+<p><b>Что мы из этого вынесли:</b> процент с продаж может идти только сверху полной цены. Продажи зависят от рекламы, цен и менеджеров клиента, а не от вас. Возраст исполнителя цену не снижает.</p></div>
+<div class="sum"><span>90 рилсов за 10 000</span><strong>111 за рилс</strong><span>Сценарий, съёмка, монтаж и правки. Посчитайте цену за единицу до того, как согласиться.</span></div></div></section>
+
+<section><h2>Вам уже говорили такое?</h2>
 <ul class="said">
 <li><q>Начинайте, договор потом подпишем</q><span class="mut">Работа идёт, а обязательств у клиента нет.</span></li>
 <li><q>Сделайте бесплатный тест, потом будет много работы</q><span class="mut">Тест вы сделаете точно. Остальное никто не обещал.</span></li>
@@ -76,8 +85,18 @@ footer{font-size:15px;padding-block:32px}
 </ul></section>
 
 <section id="calc"><h2>Посчитайте цену, а не угадывайте</h2>
-<p>Мы перестали называть цену на глаз. Подставьте свои цифры: в полях стоит условный пример.</p>
-<div class="calc"><div class="in">
+<p>В США фрилансер считает ставку от дохода, который хочет получить за год, и делит его на часы, за которые реально платят. Подставьте свои цифры: в полях стоит условный пример.</p>
+<div class="tabs"><button id="b1" aria-pressed="true">Ставка как в США</button><button id="b2" aria-pressed="false">Цена от себестоимости</button></div>
+<div class="calc" id="c1"><div class="in">
+<label>Хочу получать на руки в год, $<input type="number" id="ui" value="40000" min="0" inputmode="decimal"></label>
+<label>Расходы в год: сервисы, техника, $<input type="number" id="uc" value="5000" min="0" inputmode="decimal"></label>
+<label>Налоги, %<input type="number" id="ut" value="4" min="0" inputmode="decimal"></label>
+<label>Запас и прибыль, %<input type="number" id="um" value="20" min="0" inputmode="decimal"></label>
+<label>Оплачиваемых часов в год<input type="number" id="ub" value="1200" min="0" inputmode="decimal"></label>
+<label>Часов на проект<input type="number" id="uh" value="100" min="0" inputmode="decimal"></label>
+<label class="wide">Курс, ₸ за $1<input type="number" id="ux" value="457" min="0" inputmode="decimal"></label>
+</div><div class="out" aria-live="polite"><span>Ваша ставка в час</span><strong id="ur"></strong><p id="up"></p></div></div>
+<div class="calc" id="c2" hidden><div class="in">
 <label>Все часы, с тестами и созвонами<input type="number" id="h" value="200" min="0" inputmode="decimal"></label>
 <label>Себестоимость часа, ₸<input type="number" id="r" value="10000" min="0" inputmode="decimal"></label>
 <label>Запас на риск, %<input type="number" id="k" value="25" min="0" inputmode="decimal"></label>
@@ -85,7 +104,10 @@ footer{font-size:15px;padding-block:32px}
 <label>Налог, %<input type="number" id="t" value="4" min="0" inputmode="decimal"></label>
 <label>Маржа, %<input type="number" id="m" value="30" min="0" inputmode="decimal"></label>
 <label class="wide">Клиент просит скидку: <b id="dv">10%</b><input type="range" id="d" min="0" max="30" value="10"></label>
-</div><div class="out" aria-live="polite"><span>Цена для клиента</span><strong id="p">4 356 061 ₸</strong><p id="x"></p></div></div></section>
+</div><div class="out" aria-live="polite"><span>Цена для клиента</span><strong id="p">4 356 061 ₸</strong><p id="x"></p></div></div>
+<h3 style="margin-top:40px">Сколько берут на Upwork, $ в час</h3>
+<div id="mk"></div>
+<p class="mut" style="margin-top:14px;font-size:15px">Примерные диапазоны по данным Upwork за 2026 год, <a href="https://www.upwork.com/resources/upwork-hourly-rates" target="_blank" rel="noopener">источник</a>. Это ориентир, а не обещание дохода. Курс Нацбанка РК на 22 декабря 2026: 456,99 ₸.</p></section>
 
 <section class="white"><h2>Цена есть. Теперь её нужно защитить</h2>
 <p>Правильную цифру легко потерять на созвоне, в правках и в договоре. Об этом гайд: 11 страниц для ИП, ТОО и команд из Казахстана.</p>
@@ -98,6 +120,11 @@ footer{font-size:15px;padding-block:32px}
 <div><h3>Клиенты из США, бонусы и KPI</h3><p>Как там оформляют подряд, какие KPI брать и чек-лист перед стартом.</p></div>
 </div></section>
 
+<section class="dark"><div class="two"><div><h2>После гайда: сообщество</h2>
+<p>Закрытый Telegram-чат, где фрилансеры и IT-команды рассказывают, как их кидали на проектах и что они сделали, чтобы это не повторилось.</p>
+<p class="mut">Приходите со своей историей или с сомнительным предложением от клиента. Обсуждаем цены, предоплату, договоры и сложные разговоры.</p></div>
+<div><div class="price" style="margin-bottom:10px;font-size:clamp(38px,5vw,58px)">700 ₸ в месяц</div><p class="mut">Такая цена вступления действует до Нового года. Доступ открывается после покупки гайда.</p></div></div></section>
+
 <section id="pay"><div class="two" style="align-items:start"><div>
 <h2>Гайд «IT-подряд без пролёта»</h2><div class="price">2 990 ₸</div>
 <a class="btn" id="kaspi" href="https://pay.kaspi.kz/pay/4bdouo1a" target="_blank" rel="noopener">Оплатить в Kaspi</a>
@@ -105,11 +132,11 @@ footer{font-size:15px;padding-block:32px}
 <div><ol>
 <li><p><b>Оплатите гайд, 2 990 ₸.</b> Сохраните чек из Kaspi.</p></li>
 <li><div><p><b>Пришлите чек и получите гайд.</b> <span id="how"></span></p><div class="draft" id="draft" hidden>Черновик: контакт для чеков ещё не указан. Не отправляйте страницу покупателям.</div></div></li>
-<li><p><b>По желанию: закрытый Telegram-чат, +700 ₸.</b> Обмен опытом работы с клиентами в IT. Доступ открывается после покупки гайда, доплата отдельно.</p></li>
+<li><p><b>Вступите в сообщество, +700 ₸ в месяц.</b> По желанию, оплата отдельно от гайда.</p></li>
 </ol></div></div></section>
 
 <section class="white"><h2>Вопросы</h2>
-<div><details><summary>Чат входит в 2 990 ₸?</summary><p>Нет. 2 990 ₸ стоит гайд. Чат добавляется за 700 ₸, вместе выходит 3 690 ₸.</p></details>
+<div><details><summary>Чат входит в 2 990 ₸?</summary><p>Нет. 2 990 ₸ стоит гайд. Сообщество стоит ещё 700 ₸ в месяц, вместе с гайдом за первый месяц выходит 3 690 ₸.</p></details>
 <details><summary>Подойдёт, если я работаю один?</summary><p>Да. Гайд рассчитан на ИП, ТОО и небольшие команды, с местными и зарубежными клиентами.</p></details>
 <details><summary>Это заменит юриста?</summary><p>Нет. Формулировки в гайде это заготовки. Перед первым крупным договором покажите их юристу.</p></details></div></section>
 <footer class="dark"><p class="mut">Проценты и сроки на странице это рабочие ориентиры, а не нормы закона. Гайд не гарантирует оплату и не заменяет консультацию юриста.</p></footer>
@@ -121,6 +148,12 @@ const calc=()=>{const cost=v('h')*(1+v('k')/100)*v('r')*(1+v('o')/100),t=v('t')/
 if(t+m>=1){$('p').textContent='Нет цены';$('x').textContent='Налог и маржа вместе должны быть меньше 100%.';return}
 const p=cost/(1-t-m),a=p*m,b=p*(1-d)*(1-t)-cost;$('p').textContent=f(p);
 $('x').textContent=!d||!a?`Ваша прибыль: ${f(a)}.`:b<0?`Скидка ${v('d')}% уводит вас в убыток: ${f(-b)}.`:`Скидка ${v('d')}% снижает прибыль с ${f(a)} до ${f(b)}, то есть на ${Math.round((1-b/a)*100)}%. Поэтому режьте объём, а не цену.`};
+const us=()=>{const t=v('ut')/100,b=v('ub');if(t>=1||!b){$('ur').textContent='Нет ставки';$('up').textContent='Налог должен быть меньше 100%, а часов в году больше нуля.';return}
+const u=(v('ui')/(1-t)+v('uc'))/b*(1+v('um')/100);$('ur').textContent='$'+u.toFixed(0);
+$('up').textContent=`Проект на ${v('uh')} ч: $${Math.round(u*v('uh')).toLocaleString('ru-RU')}, это около ${f(Math.round(u*v('uh')*v('ux')/1000)*1000)}.`};
+for(const i of ['ui','uc','ut','um','ub','uh','ux'])$(i).addEventListener('input',us);us();
+const tab=n=>{for(const k of [1,2]){$('c'+k).hidden=k!==n;$('b'+k).setAttribute('aria-pressed',k===n)}};$('b1').onclick=()=>tab(1);$('b2').onclick=()=>tab(2);
+$('mk').innerHTML=[['Машинное обучение',50,200],['AI-инженер',35,60],['Веб-разработчик',15,50],['Мобильный разработчик',18,39]].map(([n,l,h])=>`<div class="row"><span>${n}</span><div class="bar"><i style="left:${l/2}%;width:${(h-l)/2}%"></i></div><b>$${l}–${h}</b></div>`).join('');
 for(const i of 'hrkotmd')$(i).addEventListener('input',calc);calc();
 if(CONTACT){const a=document.createElement('a');a.href=CONTACT;a.target='_blank';a.rel='noopener';a.textContent='Отправить чек';$('how').append(a)}else $('draft').hidden=false;
 }</script></body></html>

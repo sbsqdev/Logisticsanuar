@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>IT-подряд без пролёта</title>
+<meta name="description" content="Нас кидали на IT-проектах, и мы научились ставить цену, делать оффер и подписывать договор так, чтобы деньги приходили. Гайд за 2 990 ₸.">
+<meta property="og:title" content="Нас кидали на IT-проектах. Вот как мы научились брать деньги">
+<meta property="og:description" content="Оффер, цена и договор для IT-исполнителей из Казахстана. Внутри бесплатный калькулятор цены.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--ink:light-dark(#111416,#eef1f3);--mut:light-dark(#46505a,#a9b3bc);--card:light-dark(#fff,#22272c);--line:light-dark(#b4bdc5,#3b434a);--red:light-dark(#c91d11,#ff6a5c)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(40px,6vw,84px) max(5vw,16px)}
+section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,54px);font-weight:700}h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;margin-bottom:18px}h3{font-size:21px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 14px;max-width:66ch}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;background:#c91d11;color:#fff;font-weight:600;font-size:18px;text-decoration:none;border-radius:6px}
+.btn:hover{background:#a5160c}:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,5vw,72px);align-items:center}
+.lead{font-size:19px;margin-top:20px}
+/* договор с дырами */
+.paper{background:#fff;color:#111416;padding:30px 28px 34px;box-shadow:14px 14px 0 #0003;transform:rotate(1.5deg);max-width:470px;justify-self:center;width:100%}
+.paper b{display:block;font:700 22px/1.2 "Inter Tight",sans-serif;margin-bottom:16px}
+.paper i{display:block;height:7px;background:#dfe3e6;margin:9px 0}
+.hole{background:#16191c;color:#fff;border-radius:40px;padding:9px 18px;margin:13px 0;box-shadow:inset 0 5px 8px #000;font-size:16px}
+.white{background:var(--card)}
+.dark{background:#16191c;color:#fff}.dark .mut{color:#b9c2c9}
+.mut{color:var(--mut)}
+ul{padding:0;list-style:none;margin:0 auto}
+.said{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
+.said li{border-top:1px solid var(--line);padding:18px 0}.said q{font:600 21px/1.3 "Inter Tight",sans-serif;display:block;margin-bottom:4px}
+.fix li{display:grid;grid-template-columns:1fr 1.5fr;gap:8px 40px;padding:20px 0;border-top:1px solid #4a535b}
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;background:var(--card)}
+.in{padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-content:start}
+label{font-size:15px;color:var(--mut)}
+input[type=number]{display:block;width:100%;min-height:48px;margin-top:4px;padding:8px 12px;font:600 18px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.wide{grid-column:1/-1}input[type=range]{display:block;width:100%;height:44px;accent-color:#c91d11}
+.out{background:#c91d11;color:#fff;padding:26px;display:flex;flex-direction:column;justify-content:center}
+.out strong{font:700 clamp(34px,5vw,54px)/1.05 "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}.out p{margin:14px 0 0}
+.in-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px}.in-list p{margin:0;color:var(--mut)}
+.price{font:700 clamp(52px,8vw,88px)/1 "Inter Tight",sans-serif;margin-bottom:22px}
+ol{margin:0;padding:0;list-style:none;counter-reset:s}ol li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;padding:16px 0;border-top:1px solid var(--line)}ol li::before{content:counter(s);font:700 24px/1.2 "Inter Tight",sans-serif;color:var(--red)}ol p{margin:0}
+.draft{background:#ffe14d;color:#111;padding:14px 16px;font-weight:600;margin-top:16px}
+details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;font-weight:600;padding:14px 0}
+footer{font-size:15px;padding-block:32px}
+@media(max-width:760px){.two,.said,.calc,.in-list,.fix li{grid-template-columns:minmax(0,1fr)}.btn{width:100%}.in{padding:20px 16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="two"><div>
+<h1>Нас кидали на IT-проектах. Поэтому мы научились брать деньги правильно</h1>
+<p class="lead">Мы начинали работу под честное слово и ставили цену на глаз. Потом разобрали, где теряются деньги, и собрали порядок: как проверить клиента, посчитать цену, показать оффер и подписать договор.</p>
+<p>Сначала прочитайте, в чём была ошибка, и бесплатно посчитайте свой проект.</p>
+<a class="btn" href="#calc">Посчитать свою цену</a></div>
+<div class="paper"><b>Договор, на котором теряют деньги</b><i></i><i style="width:80%"></i><div class="hole">Аванса нет</div><i></i><div class="hole">Непонятно, когда работа принята</div><i style="width:90%"></i><div class="hole">Правки бесплатные</div><i></i><div class="hole">Код отдан до оплаты</div><i style="width:55%"></i></div>
+</div></header>
+
+<section class="white"><h2>Вам уже говорили такое?</h2>
+<ul class="said">
+<li><q>Начинайте, договор потом подпишем</q><span class="mut">Работа идёт, а обязательств у клиента нет.</span></li>
+<li><q>Сделайте бесплатный тест, потом будет много работы</q><span class="mut">Тест вы сделаете точно. Остальное никто не обещал.</span></li>
+<li><q>Там всё просто, на пару дней</q><span class="mut">ТЗ нет, значит, и границ у проекта нет.</span></li>
+<li><q>Оплатим всё в конце</q><span class="mut">Вы кредитуете чужой бизнес своим временем.</span></li>
+</ul></section>
+
+<section class="dark"><h2>Чему нас это научило</h2>
+<p class="mut">Дело редко только в плохом клиенте. Деньги уходят через четыре дыры, и каждую можно закрыть до старта.</p>
+<ul class="fix">
+<li><h3>Нет денег, нет старта</h3><span class="mut">Аванс 30–50% до первой строчки кода. Кто не готов платить вначале, вряд ли охотно заплатит в конце.</span></li>
+<li><h3>Маленькие этапы</h3><span class="mut">Этап на 2–3 недели, следующий после оплаты предыдущего. Тогда рискуете одним этапом, а не всем проектом.</span></li>
+<li><h3>Всё сверх ТЗ стоит отдельно</h3><span class="mut">Сначала письменное согласие на цену и срок, потом работа.</span></li>
+<li><h3>Код после полной оплаты</h3><span class="mut">До этого клиент смотрит демо на вашем сервере.</span></li>
+</ul></section>
+
+<section id="calc"><h2>Посчитайте цену, а не угадывайте</h2>
+<p>Мы перестали называть цену на глаз. Подставьте свои цифры: в полях стоит условный пример.</p>
+<div class="calc"><div class="in">
+<label>Все часы, с тестами и созвонами<input type="number" id="h" value="200" min="0" inputmode="decimal"></label>
+<label>Себестоимость часа, ₸<input type="number" id="r" value="10000" min="0" inputmode="decimal"></label>
+<label>Запас на риск, %<input type="number" id="k" value="25" min="0" inputmode="decimal"></label>
+<label>Накладные, %<input type="number" id="o" value="15" min="0" inputmode="decimal"></label>
+<label>Налог, %<input type="number" id="t" value="4" min="0" inputmode="decimal"></label>
+<label>Маржа, %<input type="number" id="m" value="30" min="0" inputmode="decimal"></label>
+<label class="wide">Клиент просит скидку: <b id="dv">10%</b><input type="range" id="d" min="0" max="30" value="10"></label>
+</div><div class="out" aria-live="polite"><span>Цена для клиента</span><strong id="p">4 356 061 ₸</strong><p id="x"></p></div></div></section>
+
+<section class="white"><h2>Цена есть. Теперь её нужно защитить</h2>
+<p>Правильную цифру легко потерять на созвоне, в правках и в договоре. Об этом гайд: 11 страниц для ИП, ТОО и команд из Казахстана.</p>
+<div class="in-list" style="margin-top:28px">
+<div><h3>Проверка клиента</h3><p>Пять вопросов до расчёта цены и признаки, когда лучше отказаться.</p></div>
+<div><h3>Шаблон оффера</h3><p>Готовая структура, три варианта цены и блок «Что не входит».</p></div>
+<div><h3>Ответы на возражения</h3><p>Что сказать на «дорого», «дайте скидку», «аванс не платим» и «мы подумаем».</p></div>
+<div><h3>Формулировки в договор</h3><p>Приёмка, просрочка, права на код, расторжение. И что вычеркнуть из договора клиента.</p></div>
+<div><h3>Если не платят</h3><p>План по дням от напоминания до претензии и нормы ГК РК, на которые можно опереться.</p></div>
+<div><h3>Клиенты из США, бонусы и KPI</h3><p>Как там оформляют подряд, какие KPI брать и чек-лист перед стартом.</p></div>
+</div></section>
+
+<section id="pay"><div class="two" style="align-items:start"><div>
+<h2>Гайд «IT-подряд без пролёта»</h2><div class="price">2 990 ₸</div>
+<a class="btn" id="kaspi" href="https://pay.kaspi.kz/pay/4bdouo1a" target="_blank" rel="noopener">Оплатить в Kaspi</a>
+<p class="mut" style="margin-top:14px">Перед подтверждением проверьте сумму: 2 990 ₸.</p></div>
+<div><ol>
+<li><p><b>Оплатите гайд, 2 990 ₸.</b> Сохраните чек из Kaspi.</p></li>
+<li><div><p><b>Пришлите чек и получите гайд.</b> <span id="how"></span></p><div class="draft" id="draft" hidden>Черновик: контакт для чеков ещё не указан. Не отправляйте страницу покупателям.</div></div></li>
+<li><p><b>По желанию: закрытый Telegram-чат, +700 ₸.</b> Обмен опытом работы с клиентами в IT. Доступ открывается после покупки гайда, доплата отдельно.</p></li>
+</ol></div></div></section>
+
+<section class="white"><h2>Вопросы</h2>
+<div><details><summary>Чат входит в 2 990 ₸?</summary><p>Нет. 2 990 ₸ стоит гайд. Чат добавляется за 700 ₸, вместе выходит 3 690 ₸.</p></details>
+<details><summary>Подойдёт, если я работаю один?</summary><p>Да. Гайд рассчитан на ИП, ТОО и небольшие команды, с местными и зарубежными клиентами.</p></details>
+<details><summary>Это заменит юриста?</summary><p>Нет. Формулировки в гайде это заготовки. Перед первым крупным договором покажите их юристу.</p></details></div></section>
+<footer class="dark"><p class="mut">Проценты и сроки на странице это рабочие ориентиры, а не нормы закона. Гайд не гарантирует оплату и не заменяет консультацию юриста.</p></footer>
+<script>{
+// Контакт для чеков: полная ссылка, например https://t.me/имя или https://wa.me/7XXXXXXXXXX
+const CONTACT='';
+const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString('ru-RU')+' ₸',v=i=>Math.max(0,+$(i).value||0);
+const calc=()=>{const cost=v('h')*(1+v('k')/100)*v('r')*(1+v('o')/100),t=v('t')/100,m=v('m')/100,d=v('d')/100;$('dv').textContent=v('d')+'%';
+if(t+m>=1){$('p').textContent='Нет цены';$('x').textContent='Налог и маржа вместе должны быть меньше 100%.';return}
+const p=cost/(1-t-m),a=p*m,b=p*(1-d)*(1-t)-cost;$('p').textContent=f(p);
+$('x').textContent=!d||!a?`Ваша прибыль: ${f(a)}.`:b<0?`Скидка ${v('d')}% уводит вас в убыток: ${f(-b)}.`:`Скидка ${v('d')}% снижает прибыль с ${f(a)} до ${f(b)}, то есть на ${Math.round((1-b/a)*100)}%. Поэтому режьте объём, а не цену.`};
+for(const i of 'hrkotmd')$(i).addEventListener('input',calc);calc();
+if(CONTACT){const a=document.createElement('a');a.href=CONTACT;a.target='_blank';a.rel='noopener';a.textContent='Отправить чек';$('how').append(a)}else $('draft').hidden=false;
+}</script></body></html>
